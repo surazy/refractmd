@@ -18,13 +18,17 @@ npm install ai-mirror
 
 | Import Path | Runtime | Purpose |
 | --- | --- | --- |
-| `ai-mirror` / `ai-mirror/core` | Node & Edge | Detector, HTML→Agentic Markdown transformer, JSON-LD & form translator, OpenAPI/MCP/`actions.json` bridge, LRU+SWR cache, `Vary` & `<head>` injector, `llms.txt` generator, `createMirror()` |
-| `ai-mirror/fastify` | Node | Fastify `onSend` plugin + optional `/llms.txt`, `/llms-full.txt`, `/actions.json` routes |
-| `ai-mirror/express` | Node | Express/Connect middleware + optional `/llms.txt`, `/llms-full.txt`, `/actions.json` routes |
-| `ai-mirror/hono` | Edge & Node | Hono middleware + route helpers (`createLlmsRoute`, `createLlmsFullRoute`, `createActionsJsonRoute`) |
+| `ai-mirror` / `ai-mirror/core` | Node & Edge | Detector (`verifyBot`), HTML→Agentic Markdown transformer (`maxTokens`, `semanticHash`), RAG chunker (`chunkMarkdown`), OpenAPI/MCP/`actions.json` bridge, `robots.txt` & `sitemap.xml`, LRU+SWR cache, `ETag`/`304`, telemetry stats, per-route rules & `warm()` |
+| `ai-mirror/mcp` | Node & Edge | Zero-dep JSON-RPC 2.0 MCP server (`stdio` + Streamable HTTP) exposing `read_page`, `search_llms_txt`, and discovered form actions |
+| `ai-mirror/fastify` | Node | Fastify `onSend` plugin + `ETag`/`304` + optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, `/robots.txt`, and `/_ai-mirror/stats` |
+| `ai-mirror/express` | Node | Express/Connect middleware + optional `/llms.txt`, `/llms-full.txt`, `/actions.json` |
+| `ai-mirror/hono` | Edge & Node | Hono middleware + route helpers |
 | `ai-mirror/cloudflare` | Edge | Cloudflare Workers `fetch` wrapper with caching + optional discovery routes |
-| `ai-mirror/next` | Edge & Node | Next.js `middleware.ts` helper, `Response` transformer, App Router `GET` handlers for `/llms.txt` & `/llms-full.txt` |
-| `ai-mirror/vite` | Node (build) | Vite/Rollup `closeBundle` plugin emitting parallel `.md` files, enriched `llms.txt`, `llms-full.txt`, and `actions.json` |
+| `ai-mirror/next` | Edge & Node | Next.js `middleware.ts` helper, `Response` transformer, App Router `GET` handlers |
+| `ai-mirror/vite` | Node (build) | Vite/Rollup `closeBundle` plugin emitting `.md` twins, enriched `llms.txt`, `llms-full.txt`, and `actions.json` |
+| `ai-mirror/astro` | Node (build) | Astro integration hooking `astro:build:done` |
+| `ai-mirror/sveltekit` | Edge & Node | SvelteKit `handle` hook with `ETag`/`304` and telemetry |
+| `ai-mirror/nuxt` | Edge & Node | Nuxt 3 / Nitro `render:response` hook + route handlers |
 
 ## Agentic Markdown Features
 
@@ -37,6 +41,7 @@ Enabled by default (`agentic: true`). Set `agentic: false` for minimal passive r
 | `mapForms` | `agentic` | Translates `<form>`, `<input>`, `<select>`, `<textarea>`, `<checkbox>`, `<radio>`, and `<button>` into structured Markdown Action Blocks |
 | `injectSelectors` | `agentic` | Preserves explicit `#id`, `data-testid`, and `aria-label` attributes or injects compact synthetic `{ref="btn-1"}` / `{ref="link-1"}` identifiers |
 | `extendedFrontmatter` | `agentic` | Adds `content_type`, `auth_required`, `actions`, and `links_count` to YAML frontmatter when `includeFrontmatter: true` |
+| `maxTokens` | — | Priority token budget preserving frontmatter, JSON-LD, headings, and Action Blocks while truncating body prose |
 | `maxHtmlBytes` | `5_242_880` | Guards against oversized payloads (`HtmlSizeLimitError`, gracefully skipped by HTTP adapters) |
 | `maxDepth` | `256` | Caps DOM nesting depth against pathological markup |
 
@@ -50,6 +55,54 @@ Enabled by default (`agentic: true`). Set `agentic: false` for minimal passive r
   - `plan` (select, required): "pro" | Options: ["free","pro","enterprise"] {#plan-select}
   - `email` (email, required): string | Placeholder: "you@company.com" | Label: "Work Email" {#email-input}
 - **Submit:** [Button: Start Checkout] {data-testid="checkout-submit"}
+```
+
+## RAG Chunking, Discovery, Bot Verification & Telemetry
+
+```ts
+import {
+  chunkMarkdown,
+  createMirror,
+  createStatsCollector,
+  generateLlmsFromSitemap,
+  generateRobotsTxt,
+} from 'ai-mirror/core';
+
+const stats = createStatsCollector();
+const mirror = createMirror({
+  stats,
+  routes: [
+    { match: '/admin/*', disabled: true },
+    { match: '/docs/**', transform: { maxTokens: 2000 } },
+  ],
+  detector: {
+    verifyBot: async ({ headers, userAgent }) => Boolean(headers && userAgent),
+  },
+});
+
+const chunks = chunkMarkdown(markdown, { maxChunkTokens: 400, overlapTokens: 40 });
+const robots = generateRobotsTxt({ siteUrl: 'https://example.com', allowAiBots: ['GPTBot'] });
+const llmsCfg = generateLlmsFromSitemap(sitemapXml, { title: 'My Site' });
+await mirror.warm(['https://example.com/', 'https://example.com/docs']);
+```
+
+## Live MCP Server (`ai-mirror/mcp`)
+
+```ts
+import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'ai-mirror/mcp';
+
+const server = createMcpServer({
+  name: 'acme-docs-mcp',
+  siteUrl: 'https://example.com',
+  llms: { title: 'Acme', pages: [] },
+  actions: [],
+  allowActionExecution: false, // dry-run by default
+});
+
+// Streamable HTTP transport:
+export const POST = createMcpHttpHandler(server);
+// Or stdio transport (Claude Desktop / Cursor):
+startMcpStdioServer(server);
 ```
 
 ## OpenAPI 3.1, MCP & `/actions.json` Bridge
@@ -75,8 +128,8 @@ const manifest = generateActionsManifest({
 ## CLI (`npx ai-mirror`)
 
 ```bash
-# Preview token savings, metadata, JSON-LD count, and actions
-npx ai-mirror inspect https://example.com/pricing --markdown
+# Preview token savings, semanticHash, metadata, JSON-LD count, and actions
+npx ai-mirror inspect https://example.com/pricing --markdown --max-tokens 400
 npx ai-mirror inspect ./dist/index.html --json
 
 # Export detected actions as OpenAPI 3.1 or MCP tool definitions
@@ -85,6 +138,9 @@ npx ai-mirror mcp ./dist/pricing.html
 
 # Mirror a static build folder (emits .md twins, llms.txt, llms-full.txt, actions.json)
 npx ai-mirror build ./dist --title "My Docs" --url https://example.com
+
+# Crawl a live origin (seeds from sitemap.xml, emits .md + llms + actions + openapi + robots.txt)
+npx ai-mirror crawl https://example.com --out ./mirror --max-pages 50 --delay 150
 ```
 
 ## Framework Quick Starts

@@ -2,86 +2,70 @@ import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest 
 import {
   appendLinkHeader,
   appendVaryHeader,
+  buildWeakEtag,
   createMirror,
+  createStatsCollector,
   deriveMarkdownUrl,
+  estimateTokens,
   generateActionsManifest,
   generateLlmsFullTxt,
   generateLlmsTxt,
+  generateRobotsTxt,
   HtmlSizeLimitError,
+  matchesIfNoneMatch,
   type ActionsManifestConfig,
   type AIMirror,
+  type ExtendedMirrorOptions,
   type LlmsConfig,
-  type MirrorOptions,
+  type RobotsTxtOptions,
+  type StatsCollector,
 } from '../core/index';
 
 export interface FastifyLlmsOptions {
-  /**
-   * Static {@link LlmsConfig} or async loader invoked when `/llms.txt` or `/llms-full.txt` is requested.
-   */
+  /** Static {@link LlmsConfig} or async loader invoked when `/llms.txt` or `/llms-full.txt` is requested. */
   config: LlmsConfig | (() => LlmsConfig | Promise<LlmsConfig>);
-  /**
-   * Route path for `/llms.txt`.
-   * @default '/llms.txt'
-   */
+  /** Route path for `/llms.txt`. @default '/llms.txt' */
   path?: string;
-  /**
-   * Route path for `/llms-full.txt`. Set to `false` to disable.
-   * @default '/llms-full.txt'
-   */
+  /** Route path for `/llms-full.txt`. Set to `false` to disable. @default '/llms-full.txt' */
   fullPath?: string | false;
-  /**
-   * `Cache-Control` header value for generated llms files.
-   * @default 'public, max-age=3600'
-   */
+  /** `Cache-Control` header value for generated llms files. @default 'public, max-age=3600' */
   cacheControl?: string;
 }
 
-export interface FastifyAIMirrorOptions extends MirrorOptions {
-  /**
-   * Existing {@link AIMirror} instance to reuse (optional).
-   */
+export interface FastifyAIMirrorOptions extends ExtendedMirrorOptions {
+  /** Existing {@link AIMirror} instance to reuse (optional). */
   mirror?: AIMirror;
-  /**
-   * Base origin URL used for resolving relative links when `request.hostname` is unavailable.
-   */
+  /** Base origin URL used for resolving relative links when `request.hostname` is unavailable. */
   siteUrl?: string;
-  /**
-   * Whether to append `Vary: Accept` and inject `<link rel="alternate" type="text/markdown">`
-   * into normal HTML responses served to browsers.
-   * @default true
-   */
+  /** Append `Vary: Accept` and inject `<link rel="alternate">` into normal HTML responses. @default true */
   injectHtmlHeaders?: boolean;
-  /**
-   * Whether to include `X-AI-Mirror` (`hit` | `stale` | `miss`) and `X-Markdown-Tokens` headers.
-   * @default true
-   */
+  /** Include `X-AI-Mirror`, `X-Markdown-Tokens`, and `ETag` headers. @default true */
   debugHeaders?: boolean;
-  /**
-   * Style used when deriving the `<link rel="alternate">` Markdown URL.
-   * @default 'parallel'
-   */
+  /** Style used when deriving the `<link rel="alternate">` Markdown URL. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
-  /**
-   * Optional configuration to automatically register `/llms.txt` and `/llms-full.txt` routes.
-   */
+  /** Optional configuration to automatically register `/llms.txt` and `/llms-full.txt` routes. */
   llms?: FastifyLlmsOptions;
-  /**
-   * Optional configuration to automatically register an `/actions.json` manifest route.
-   */
+  /** Optional configuration to automatically register an `/actions.json` manifest route. */
   actions?: {
     config: ActionsManifestConfig | (() => ActionsManifestConfig | Promise<ActionsManifestConfig>);
     path?: string;
     cacheControl?: string;
   };
+  /** Optional configuration to automatically register an AI-aware `/robots.txt` route. */
+  robots?: RobotsTxtOptions & { path?: string; cacheControl?: string };
   /**
-   * Optional hook invoked whenever a Markdown response is served.
+   * Expose telemetry stats JSON endpoint (e.g. `true` mounts `/_ai-mirror/stats`,
+   * or pass a custom path string).
    */
+  statsEndpoint?: boolean | string;
+  /** Optional hook invoked whenever a Markdown response is served. */
   onTransform?: (info: {
     url: string;
     reason?: 'accept-header' | 'user-agent' | 'query-param';
     matchedAgent?: string;
     cacheStatus: 'hit' | 'stale' | 'miss';
     estimatedTokens: number;
+    notModified?: boolean;
   }) => void;
 }
 
@@ -147,14 +131,17 @@ function normalizeHeaderString(value: unknown): string | string[] | undefined {
 }
 
 /**
- * Fastify plugin that intercepts `200` HTML responses and serves clean Markdown
- * twins when `Accept: text/markdown` or a known AI User-Agent is detected.
+ * Fastify plugin that intercepts `200` HTML responses and serves clean Agentic Markdown
+ * twins (with LRU+SWR caching, weak `ETag` / `304`, telemetry, route rules, and
+ * optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, `/robots.txt`, and stats routes).
  */
 const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async (
   fastify: FastifyInstance,
   options: FastifyAIMirrorOptions = {},
 ) => {
-  const mirror = options.mirror ?? createMirror(options);
+  const stats: StatsCollector | undefined =
+    options.stats ?? (options.statsEndpoint ? createStatsCollector() : undefined);
+  const mirror = options.mirror ?? createMirror({ ...options, stats });
   const injectHtmlHeaders = options.injectHtmlHeaders ?? true;
   const debugHeaders = options.debugHeaders ?? true;
   const markdownUrlStyle = options.markdownUrlStyle ?? 'parallel';
@@ -212,6 +199,35 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
     });
   }
 
+  if (options.robots) {
+    const robotsOpts = options.robots;
+    const robotsPath = robotsOpts.path ?? '/robots.txt';
+    const cacheControl = robotsOpts.cacheControl ?? 'public, max-age=3600';
+    const robotsTxt = generateRobotsTxt(robotsOpts);
+
+    fastify.get(robotsPath, async (_req, reply) => {
+      return reply
+        .code(200)
+        .header('content-type', 'text/plain; charset=utf-8')
+        .header('cache-control', cacheControl)
+        .send(robotsTxt);
+    });
+  }
+
+  if (options.statsEndpoint && stats) {
+    const statsPath =
+      typeof options.statsEndpoint === 'string'
+        ? options.statsEndpoint
+        : '/_ai-mirror/stats';
+    fastify.get(statsPath, async (_req, reply) => {
+      return reply
+        .code(200)
+        .header('content-type', 'application/json; charset=utf-8')
+        .header('cache-control', 'no-store')
+        .send(stats.snapshot());
+    });
+  }
+
   fastify.addHook(
     'onSend',
     async (request: FastifyRequest, reply: FastifyReply, payload: unknown) => {
@@ -224,20 +240,20 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
         return payload;
       }
 
-      // Skip already compressed HTML responses
       const contentEncoding = reply.getHeader('content-encoding');
       if (contentEncoding) {
         return payload;
       }
 
       const fullUrl = resolveRequestUrl(request, options.siteUrl);
-      const detection = mirror.detect(request.headers, request.url);
+      const detection = await mirror.detectAsync(request.headers, request.url);
 
-      // Always vary on Accept for HTML responses so CDNs cache HTML and Markdown separately.
       const existingVary = normalizeHeaderString(reply.getHeader('vary'));
       reply.header('vary', appendVaryHeader(existingVary, 'Accept'));
 
       if (!detection.matched) {
+        stats?.record({ url: fullUrl, matched: false });
+
         if (!injectHtmlHeaders) {
           return payload;
         }
@@ -293,9 +309,8 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
         throw err;
       }
 
-      reply.header('content-type', 'text/markdown; charset=utf-8');
-      reply.header('content-length', Buffer.byteLength(result.markdown, 'utf8'));
-      reply.removeHeader('etag');
+      const etag = buildWeakEtag(result.semanticHash);
+      reply.header('etag', etag);
 
       if (llmsTxtUrl && options.headers?.emitLinkHeader !== false) {
         const existingLink = normalizeHeaderString(reply.getHeader('link'));
@@ -310,7 +325,50 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
       if (debugHeaders) {
         reply.header('x-ai-mirror', result.cacheStatus);
         reply.header('x-markdown-tokens', String(result.estimatedTokens));
+        if (result.truncated) {
+          reply.header('x-markdown-truncated', '1');
+        }
       }
+
+      if (matchesIfNoneMatch(request.headers['if-none-match'], etag)) {
+        reply.code(304);
+        reply.removeHeader('content-length');
+        stats?.record({
+          url: fullUrl,
+          matched: true,
+          reason: detection.reason,
+          agent: detection.matchedAgent,
+          cacheStatus: result.cacheStatus,
+          notModified: true,
+        });
+        options.onTransform?.({
+          url: fullUrl,
+          reason: detection.reason,
+          matchedAgent: detection.matchedAgent,
+          cacheStatus: result.cacheStatus,
+          estimatedTokens: result.estimatedTokens,
+          notModified: true,
+        });
+        return '';
+      }
+
+      reply.header('content-type', 'text/markdown; charset=utf-8');
+      reply.header('content-length', Buffer.byteLength(result.markdown, 'utf8'));
+
+      const htmlBytes = Buffer.byteLength(html, 'utf8');
+      const mdBytes = Buffer.byteLength(result.markdown, 'utf8');
+      const tokensSaved = Math.max(0, estimateTokens(html) - result.estimatedTokens);
+
+      stats?.record({
+        url: fullUrl,
+        matched: true,
+        reason: detection.reason,
+        agent: detection.matchedAgent,
+        cacheStatus: result.cacheStatus,
+        htmlBytes,
+        markdownBytes: mdBytes,
+        tokensSaved,
+      });
 
       options.onTransform?.({
         url: fullUrl,
@@ -329,7 +387,6 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
   );
 };
 
-// Standard Fastify plugin metadata (avoids extra `fastify-plugin` dependency)
 const pluginWithMeta = Object.assign(fastifyAIMirrorPlugin, {
   [Symbol.for('skip-override')]: true,
   [Symbol.for('fastify.display-name')]: 'ai-mirror',

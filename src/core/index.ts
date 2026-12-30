@@ -13,6 +13,7 @@ export {
 export {
   DEFAULT_AI_USER_AGENTS,
   detectAiClient,
+  detectAiClientAsync,
   getHeaderValue,
   shouldServeMarkdown,
 } from './detector';
@@ -23,6 +24,31 @@ export {
   htmlToMarkdown,
   transformHtml,
 } from './transformer';
+export {
+  applyTokenBudget,
+  type TokenBudgetOptions,
+  type TokenBudgetResult,
+} from './budget';
+export {
+  chunkMarkdown,
+  type ChunkMarkdownOptions,
+  type MarkdownChunk,
+} from './chunker';
+export {
+  generateLlmsFromSitemap,
+  generateRobotsTxt,
+  parseSitemapXml,
+  type ParsedSitemap,
+  type RobotsTxtOptions,
+  type SitemapEntry,
+} from './discovery';
+export {
+  createStatsCollector,
+  type StatsCollector,
+  type TelemetryEvent,
+  type TelemetrySnapshot,
+} from './telemetry';
+export { matchRouteRule, type RouteRule } from './rules';
 export {
   actionsToMcpTools,
   actionsToOpenApi,
@@ -61,12 +87,20 @@ export {
   applyVaryAndLinkHeaders,
   buildHeadDiscoveryTags,
   buildMarkdownResponseHeaders,
+  buildWeakEtag,
   deriveMarkdownUrl,
   injectMarkdownLink,
+  matchesIfNoneMatch,
 } from './headers';
 export {
   generateLlmsFullTxt,
   generateLlmsTxt,
   inferSectionFromPath,
 } from './llms';
-export { createMirror, type AIMirror, type MirrorConvertResult } from './mirror';
+export {
+  createMirror,
+  type AIMirror,
+  type ExtendedMirrorOptions,
+  type MirrorConvertResult,
+  type WarmResult,
+} from './mirror';

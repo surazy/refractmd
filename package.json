@@ -1,7 +1,7 @@
 {
   "name": "ai-mirror",
   "version": "0.1.0",
-  "description": "Lightweight, zero-dependency library that serves AI-friendly Agentic Markdown twins of websites via content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, OpenAPI 3.1, and MCP tools.",
+  "description": "Lightweight, zero-dependency library that serves AI-friendly Agentic Markdown twins of websites via content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, OpenAPI 3.1, and MCP tools & servers.",
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
@@ -13,7 +13,9 @@
     "markdown",
     "content-negotiation",
     "html-to-markdown",
+    "rag",
     "mcp",
+    "mcp-server",
     "openapi",
     "fastify",
     "express",
@@ -21,8 +23,9 @@
     "cloudflare-workers",
     "nextjs",
     "vite",
-    "gptbot",
-    "claudebot"
+    "astro",
+    "sveltekit",
+    "nuxt"
   ],
   "bin": {
     "ai-mirror": "./dist/cli/index.js"
@@ -32,100 +35,73 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
     },
     "./core": {
-      "import": {
-        "types": "./dist/core/index.d.ts",
-        "default": "./dist/core/index.js"
-      },
-      "require": {
-        "types": "./dist/core/index.d.cts",
-        "default": "./dist/core/index.cjs"
-      }
+      "import": { "types": "./dist/core/index.d.ts", "default": "./dist/core/index.js" },
+      "require": { "types": "./dist/core/index.d.cts", "default": "./dist/core/index.cjs" }
+    },
+    "./mcp": {
+      "import": { "types": "./dist/mcp/index.d.ts", "default": "./dist/mcp/index.js" },
+      "require": { "types": "./dist/mcp/index.d.cts", "default": "./dist/mcp/index.cjs" }
     },
     "./fastify": {
-      "import": {
-        "types": "./dist/fastify/index.d.ts",
-        "default": "./dist/fastify/index.js"
-      },
-      "require": {
-        "types": "./dist/fastify/index.d.cts",
-        "default": "./dist/fastify/index.cjs"
-      }
+      "import": { "types": "./dist/fastify/index.d.ts", "default": "./dist/fastify/index.js" },
+      "require": { "types": "./dist/fastify/index.d.cts", "default": "./dist/fastify/index.cjs" }
     },
     "./express": {
-      "import": {
-        "types": "./dist/express/index.d.ts",
-        "default": "./dist/express/index.js"
-      },
-      "require": {
-        "types": "./dist/express/index.d.cts",
-        "default": "./dist/express/index.cjs"
-      }
+      "import": { "types": "./dist/express/index.d.ts", "default": "./dist/express/index.js" },
+      "require": { "types": "./dist/express/index.d.cts", "default": "./dist/express/index.cjs" }
     },
     "./hono": {
-      "import": {
-        "types": "./dist/hono/index.d.ts",
-        "default": "./dist/hono/index.js"
-      },
-      "require": {
-        "types": "./dist/hono/index.d.cts",
-        "default": "./dist/hono/index.cjs"
-      }
+      "import": { "types": "./dist/hono/index.d.ts", "default": "./dist/hono/index.js" },
+      "require": { "types": "./dist/hono/index.d.cts", "default": "./dist/hono/index.cjs" }
     },
     "./cloudflare": {
-      "import": {
-        "types": "./dist/cloudflare/index.d.ts",
-        "default": "./dist/cloudflare/index.js"
-      },
-      "require": {
-        "types": "./dist/cloudflare/index.d.cts",
-        "default": "./dist/cloudflare/index.cjs"
-      }
+      "import": { "types": "./dist/cloudflare/index.d.ts", "default": "./dist/cloudflare/index.js" },
+      "require": { "types": "./dist/cloudflare/index.d.cts", "default": "./dist/cloudflare/index.cjs" }
     },
     "./next": {
-      "import": {
-        "types": "./dist/next/index.d.ts",
-        "default": "./dist/next/index.js"
-      },
-      "require": {
-        "types": "./dist/next/index.d.cts",
-        "default": "./dist/next/index.cjs"
-      }
+      "import": { "types": "./dist/next/index.d.ts", "default": "./dist/next/index.js" },
+      "require": { "types": "./dist/next/index.d.cts", "default": "./dist/next/index.cjs" }
     },
     "./vite": {
-      "import": {
-        "types": "./dist/vite/index.d.ts",
-        "default": "./dist/vite/index.js"
-      },
-      "require": {
-        "types": "./dist/vite/index.d.cts",
-        "default": "./dist/vite/index.cjs"
-      }
+      "import": { "types": "./dist/vite/index.d.ts", "default": "./dist/vite/index.js" },
+      "require": { "types": "./dist/vite/index.d.cts", "default": "./dist/vite/index.cjs" }
+    },
+    "./astro": {
+      "import": { "types": "./dist/astro/index.d.ts", "default": "./dist/astro/index.js" },
+      "require": { "types": "./dist/astro/index.d.cts", "default": "./dist/astro/index.cjs" }
+    },
+    "./sveltekit": {
+      "import": { "types": "./dist/sveltekit/index.d.ts", "default": "./dist/sveltekit/index.js" },
+      "require": { "types": "./dist/sveltekit/index.d.cts", "default": "./dist/sveltekit/index.cjs" }
+    },
+    "./nuxt": {
+      "import": { "types": "./dist/nuxt/index.d.ts", "default": "./dist/nuxt/index.js" },
+      "require": { "types": "./dist/nuxt/index.d.cts", "default": "./dist/nuxt/index.cjs" }
     },
     "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
       "core": ["./dist/core/index.d.ts"],
+      "mcp": ["./dist/mcp/index.d.ts"],
       "fastify": ["./dist/fastify/index.d.ts"],
       "express": ["./dist/express/index.d.ts"],
       "hono": ["./dist/hono/index.d.ts"],
       "cloudflare": ["./dist/cloudflare/index.d.ts"],
       "next": ["./dist/next/index.d.ts"],
-      "vite": ["./dist/vite/index.d.ts"]
+      "vite": ["./dist/vite/index.d.ts"],
+      "astro": ["./dist/astro/index.d.ts"],
+      "sveltekit": ["./dist/sveltekit/index.d.ts"],
+      "nuxt": ["./dist/nuxt/index.d.ts"]
     }
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -144,15 +120,9 @@
     "vite": ">=4.0.0"
   },
   "peerDependenciesMeta": {
-    "fastify": {
-      "optional": true
-    },
-    "next": {
-      "optional": true
-    },
-    "vite": {
-      "optional": true
-    }
+    "fastify": { "optional": true },
+    "next": { "optional": true },
+    "vite": { "optional": true }
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

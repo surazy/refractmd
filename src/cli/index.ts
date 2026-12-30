@@ -8,6 +8,7 @@ import {
   transformHtml,
 } from '../core/index';
 import { generateBuildMirror } from '../vite/index';
+import { crawlSite } from './crawl';
 
 export interface InspectSummary {
   source: string;
@@ -16,6 +17,7 @@ export interface InspectSummary {
   htmlTokens: number;
   markdownTokens: number;
   tokenSavingsPercent: number;
+  semanticHash: string;
   title?: string;
   contentType: string;
   authRequired: boolean;
@@ -23,26 +25,33 @@ export interface InspectSummary {
   actionsCount: number;
   actions: string[];
   linksCount?: { internal: number; external: number };
+  truncated?: boolean;
   markdown?: string;
 }
 
-const HELP_TEXT = `ai-mirror — Inspect, convert, and mirror HTML for AI agents
+const HELP_TEXT = `ai-mirror — Inspect, convert, crawl, and mirror HTML for AI agents
 
 Usage:
   ai-mirror inspect <url-or-file> [options]   Preview Markdown twin, token savings, JSON-LD & actions
   ai-mirror openapi <url-or-file> [options]   Emit OpenAPI 3.1 JSON for detected form actions
   ai-mirror mcp <url-or-file> [options]       Emit MCP tool definitions JSON for detected form actions
   ai-mirror build <dir> [options]             Generate .md twins, llms.txt, llms-full.txt & actions.json
+  ai-mirror crawl <url> [options]             Crawl a live site into .md files + manifests + robots.txt
 
 Options:
   --json                 Output JSON summary (inspect)
   --markdown             Print converted Markdown body (inspect)
   --frontmatter          Include YAML frontmatter (default: true for inspect)
   --minimal              Disable Agentic Markdown (equivalent to agentic: false)
+  --max-tokens <n>       Cap Markdown output to approximate token budget
   --base-url <url>       Override base URL for resolving relative links
-  --title <text>         Site title (build / openapi)
-  --description <text>   Site description (build / openapi)
-  --url <origin>         Canonical site origin (build)
+  --title <text>         Site title (build / crawl / openapi)
+  --description <text>   Site description (build / crawl / openapi)
+  --url <origin>         Canonical site origin (build / openapi)
+  --out <dir>            Output directory for crawl (default: ./ai-mirror-out)
+  --max-pages <n>        Max pages to crawl (default: 25)
+  --delay <ms>           Delay between crawl requests in ms (default: 0)
+  --no-sitemap           Skip sitemap.xml seeding during crawl
   --help, -h             Show this help message
 `;
 
@@ -74,12 +83,14 @@ export function buildInspectSummary(
     minimal?: boolean;
     includeFrontmatter?: boolean;
     includeMarkdown?: boolean;
+    maxTokens?: number;
   } = {},
 ): InspectSummary {
   const result = transformHtml(html, {
     agentic: !options.minimal,
     includeFrontmatter: options.includeFrontmatter ?? true,
     baseUrl: options.baseUrl,
+    maxTokens: options.maxTokens,
   });
 
   const htmlBytes = Buffer.byteLength(html, 'utf8');
@@ -98,6 +109,7 @@ export function buildInspectSummary(
     htmlTokens,
     markdownTokens,
     tokenSavingsPercent,
+    semanticHash: result.semanticHash,
     title: result.metadata.title,
     contentType: result.agentMetadata?.contentType ?? 'webpage',
     authRequired: result.agentMetadata?.authRequired ?? false,
@@ -105,6 +117,7 @@ export function buildInspectSummary(
     actionsCount: result.actions?.length ?? 0,
     actions: result.agentMetadata?.actions ?? [],
     linksCount: result.agentMetadata?.linksCount,
+    ...(result.truncated ? { truncated: true } : {}),
     ...(options.includeMarkdown ? { markdown: result.markdown } : {}),
   };
 }
@@ -125,10 +138,15 @@ export async function runCli(argv: string[]): Promise<number> {
       markdown: { type: 'boolean', default: false },
       frontmatter: { type: 'boolean', default: true },
       minimal: { type: 'boolean', default: false },
+      'max-tokens': { type: 'string' },
       'base-url': { type: 'string' },
       title: { type: 'string' },
       description: { type: 'string' },
       url: { type: 'string' },
+      out: { type: 'string' },
+      'max-pages': { type: 'string' },
+      delay: { type: 'string' },
+      'no-sitemap': { type: 'boolean', default: false },
     },
   });
 
@@ -145,6 +163,8 @@ export async function runCli(argv: string[]): Promise<number> {
     return 1;
   }
 
+  const maxTokens = values['max-tokens'] ? Number.parseInt(values['max-tokens'], 10) : undefined;
+
   if (command === 'inspect') {
     const input = await loadInput(target);
     const summary = buildInspectSummary(target, input.html, {
@@ -152,6 +172,7 @@ export async function runCli(argv: string[]): Promise<number> {
       minimal: values.minimal,
       includeFrontmatter: values.frontmatter,
       includeMarkdown: values.markdown || values.json,
+      maxTokens: Number.isFinite(maxTokens) ? maxTokens : undefined,
     });
 
     if (values.json) {
@@ -165,6 +186,7 @@ export async function runCli(argv: string[]): Promise<number> {
       `Mode:           ${values.minimal ? 'minimal (passive)' : 'agentic'}`,
       `Content Type:   ${summary.contentType}`,
       `Auth Required:  ${summary.authRequired}`,
+      `Semantic Hash:  ${summary.semanticHash}`,
       `HTML Size:      ${formatBytes(summary.htmlBytes)} (~${summary.htmlTokens} tokens)`,
       `Markdown Size:  ${formatBytes(summary.markdownBytes)} (~${summary.markdownTokens} tokens)`,
       `Token Savings:  ${summary.tokenSavingsPercent}%`,
@@ -217,14 +239,38 @@ export async function runCli(argv: string[]): Promise<number> {
       siteUrl: values.url,
       transform: {
         agentic: !values.minimal,
+        maxTokens: Number.isFinite(maxTokens) ? maxTokens : undefined,
       },
       silent: true,
     });
     process.stdout.write(
       `Generated ${report.pages.length} markdown twin(s) in ${report.outDir}\n` +
-      `  - ${report.llmsTxtPath}\n` +
-      (report.llmsFullTxtPath ? `  - ${report.llmsFullTxtPath}\n` : '') +
-      (report.actionsJsonPath ? `  - ${report.actionsJsonPath}\n` : ''),
+        `  - ${report.llmsTxtPath}\n` +
+        (report.llmsFullTxtPath ? `  - ${report.llmsFullTxtPath}\n` : '') +
+        (report.actionsJsonPath ? `  - ${report.actionsJsonPath}\n` : ''),
+    );
+    return 0;
+  }
+
+  if (command === 'crawl') {
+    const maxPages = values['max-pages'] ? Number.parseInt(values['max-pages'], 10) : 25;
+    const delayMs = values.delay ? Number.parseInt(values.delay, 10) : 0;
+    const report = await crawlSite(target, {
+      outDir: values.out,
+      maxPages: Number.isFinite(maxPages) ? maxPages : 25,
+      delayMs: Number.isFinite(delayMs) ? delayMs : 0,
+      useSitemap: !values['no-sitemap'],
+      title: values.title,
+      description: values.description,
+      minimal: values.minimal,
+    });
+    process.stdout.write(
+      `Crawled ${report.pagesCrawled} page(s) (${report.totalActions} actions) into ${report.outDir}\n` +
+        `  - ${report.llmsTxtPath}\n` +
+        `  - ${report.llmsFullTxtPath}\n` +
+        `  - ${report.actionsJsonPath}\n` +
+        `  - ${report.openApiJsonPath}\n` +
+        `  - ${report.robotsTxtPath}\n`,
     );
     return 0;
   }
@@ -233,7 +279,6 @@ export async function runCli(argv: string[]): Promise<number> {
   return 1;
 }
 
-// Run when executed directly as a CLI binary
 const isDirectExecution =
   typeof process !== 'undefined' &&
   Array.isArray(process.argv) &&

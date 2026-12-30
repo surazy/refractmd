@@ -270,6 +270,35 @@ export function detectAiClient(
 }
 
 /**
+ * Async variant of {@link detectAiClient} that runs `options.verifyBot` when configured
+ * to validate bot User-Agents against IP allowlists, reverse DNS, or signed headers.
+ */
+export async function detectAiClientAsync(
+  headers: HeaderMap | undefined | null,
+  options: DetectorOptions = {},
+  url?: string,
+): Promise<DetectionResult> {
+  const result = detectAiClient(headers, options, url);
+  if (!result.matched || result.reason !== 'user-agent' || !options.verifyBot) {
+    return result;
+  }
+
+  const userAgent = getHeaderValue(headers, 'user-agent') ?? '';
+  const verified = await options.verifyBot({
+    headers,
+    userAgent,
+    matchedAgent: result.matchedAgent ?? userAgent,
+    url,
+  });
+
+  if (!verified) {
+    return { matched: false, verified: false, matchedAgent: result.matchedAgent };
+  }
+
+  return { ...result, verified: true };
+}
+
+/**
  * Boolean convenience wrapper around {@link detectAiClient}.
  */
 export function shouldServeMarkdown(

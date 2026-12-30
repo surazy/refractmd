@@ -16,6 +16,8 @@ export interface DetectionResult {
   reason?: 'accept-header' | 'user-agent' | 'query-param';
   /** The specific User-Agent pattern that matched, if `reason === 'user-agent'`. */
   matchedAgent?: string;
+  /** Result of optional `verifyBot` verification when a bot User-Agent matched. */
+  verified?: boolean;
 }
 
 /**
@@ -63,6 +65,16 @@ export interface DetectorOptions {
    * Path prefixes or patterns to skip (e.g. API routes, static assets).
    */
   excludePaths?: Array<string | RegExp>;
+  /**
+   * Optional async bot verification hook (e.g. IP allowlist, reverse DNS, or Web Bot Auth
+   * signature check) used by `detectAiClientAsync()` to reject spoofed User-Agents.
+   */
+  verifyBot?: (info: {
+    headers: HeaderMap | undefined | null;
+    userAgent: string;
+    matchedAgent: string;
+    url?: string;
+  }) => boolean | Promise<boolean>;
 }
 
 /**
@@ -239,6 +251,12 @@ export interface TransformOptions {
    * @default 256
    */
   maxDepth?: number;
+  /**
+   * Optional approximate token budget for the output Markdown.
+   * Preserves frontmatter, JSON-LD, headings, and Action Blocks while cleanly
+   * truncating lower-priority body prose.
+   */
+  maxTokens?: number;
 }
 
 /**
@@ -251,6 +269,10 @@ export interface TransformResult {
   metadata: DocumentMetadata;
   /** Approximate LLM token count (~4 characters per token). */
   estimatedTokens: number;
+  /** Deterministic FNV-1a hash of the cleaned Markdown for ETag / semantic change detection. */
+  semanticHash: string;
+  /** True when `maxTokens` truncated the Markdown body. */
+  truncated?: boolean;
   /** Sanitized JSON-LD schemas extracted from the document (when enabled). */
   jsonLd?: Record<string, unknown>[];
   /** Structured actions translated from HTML forms (when enabled). */

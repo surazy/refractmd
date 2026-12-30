@@ -224,6 +224,37 @@ export function applyVaryAndLinkHeaders(
 }
 
 /**
+ * Build a deterministic weak HTTP ETag from a semantic content hash.
+ */
+export function buildWeakEtag(hash: string): string {
+  const clean = hash.replace(/^W\//i, '').replace(/^"|"$/g, '');
+  return `W/"${clean}"`;
+}
+
+/**
+ * Evaluate an HTTP `If-None-Match` header against a target ETag using weak comparison
+ * (RFC 9110 §13.1.2).
+ */
+export function matchesIfNoneMatch(
+  ifNoneMatch: string | string[] | undefined | null,
+  etag: string | undefined,
+): boolean {
+  if (!ifNoneMatch || !etag) return false;
+  const raw = Array.isArray(ifNoneMatch) ? ifNoneMatch.join(', ') : ifNoneMatch;
+  const target = etag.replace(/^W\//i, '').trim();
+
+  for (const part of raw.split(',')) {
+    const candidate = part.trim();
+    if (!candidate) continue;
+    if (candidate === '*') return true;
+    if (candidate.replace(/^W\//i, '').trim() === target) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Build standard HTTP response headers for a transformed Markdown response.
  */
 export function buildMarkdownResponseHeaders(
@@ -232,6 +263,8 @@ export function buildMarkdownResponseHeaders(
     estimatedTokens?: number;
     cacheStatus?: 'hit' | 'stale' | 'miss';
     llmsTxtUrl?: string;
+    etag?: string;
+    truncated?: boolean;
   },
 ): Headers {
   const headers = existing ? new Headers(existing) : new Headers();
@@ -239,13 +272,20 @@ export function buildMarkdownResponseHeaders(
   headers.set('vary', appendVaryHeader(headers.get('vary'), 'Accept'));
   headers.delete('content-encoding');
   headers.delete('content-length');
-  headers.delete('etag');
+  if (meta?.etag) {
+    headers.set('etag', meta.etag);
+  } else {
+    headers.delete('etag');
+  }
 
   if (meta?.estimatedTokens !== undefined) {
     headers.set('x-markdown-tokens', String(meta.estimatedTokens));
   }
   if (meta?.cacheStatus) {
     headers.set('x-ai-mirror', meta.cacheStatus);
+  }
+  if (meta?.truncated) {
+    headers.set('x-markdown-truncated', '1');
   }
   if (meta?.llmsTxtUrl) {
     headers.set(

@@ -1,3 +1,5 @@
+import { applyTokenBudget } from './budget';
+import { fastHash } from './cache';
 import {
   countLinks,
   extractJsonLdSchemas,
@@ -1165,14 +1167,30 @@ export function transformHtml(
     }
   }
 
-  const finalMarkdown = markdown ? `${markdown}\n` : '';
+  let finalMarkdown = markdown ? `${markdown}\n` : '';
+  let truncated = false;
+
+  if (options.maxTokens !== undefined && options.maxTokens > 0) {
+    const budget = applyTokenBudget(finalMarkdown, {
+      maxTokens: options.maxTokens,
+      sourceUrl: metadata.canonicalUrl ?? config.baseUrl,
+    });
+    finalMarkdown = budget.markdown;
+    truncated = budget.truncated;
+  }
+
+  const semanticHash = fastHash(finalMarkdown.trim());
 
   const result: TransformResult = {
     markdown: finalMarkdown,
     metadata,
     estimatedTokens: estimateTokens(finalMarkdown),
+    semanticHash,
   };
 
+  if (truncated) {
+    result.truncated = true;
+  }
   if (config.extractJsonLd) {
     result.jsonLd = jsonLd;
   }
