@@ -242,3 +242,8 @@ npm test
 npm run bench
 npm pack --dry-run
 ```
+
+## License
+
+[MIT](https://github.com/surazy/refractmd/blob/main/LICENSE) © 2026 refractmd contributors
+
