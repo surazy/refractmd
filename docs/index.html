@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ai-mirror — Full Documentation</title>
+  <meta name="description" content="Complete documentation for ai-mirror: zero-dependency Agentic Markdown, content negotiation, llms.txt, actions.json, OpenAPI 3.1, MCP server, WebMCP, RAG chunking, and 10+ framework adapters." />
+  <link rel="alternate" type="text/markdown" href="../README.md" title="README" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-code: #f1f5f9;
+      --bg-pre: #0f172a;
+      --fg-pre: #e2e8f0;
+      --fg: #0f172a;
+      --fg-muted: #475569;
+      --fg-subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-fg: #1d4ed8;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --radius: 8px;
+      --sidebar-w: 268px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-sidebar: #0f172a;
+      --bg-card: #111827;
+      --bg-code: #1e293b;
+      --bg-pre: #020617;
+      --fg-pre: #e2e8f0;
+      --fg: #f1f5f9;
+      --fg-muted: #94a3b8;
+      --fg-subtle: #64748b;
+      --border: #1e293b;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --accent-fg: #93c5fd;
+      --ok: #4ade80;
+      --ok-soft: #052e16;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--fg);
+      background: var(--bg);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.87em;
+      background: var(--bg-code);
+      padding: 0.14em 0.38em;
+      border-radius: 4px;
+    }
+    pre {
+      position: relative;
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: var(--bg-pre);
+      color: var(--fg-pre);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-family: inherit;
+      color: #cbd5e1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+      font-family: ui-monospace, monospace;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .search-input {
+      width: 240px;
+      max-width: 40vw;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--fg);
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .icon-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg);
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .menu-btn { display: none; }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: calc(100vh - 56px);
+    }
+    .sidebar {
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      padding: 18px 14px 40px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+    }
+    .nav-group { margin-bottom: 18px; }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-subtle);
+      padding: 0 8px 6px;
+    }
+    .nav-link {
+      display: block;
+      padding: 5px 8px;
+      font-size: 13px;
+      color: var(--fg-muted);
+      border-radius: 5px;
+      line-height: 1.4;
+    }
+    .nav-link:hover { background: var(--bg-code); color: var(--fg); text-decoration: none; }
+    .nav-link.active { background: var(--accent-soft); color: var(--accent-fg); font-weight: 600; }
+    .nav-link.hidden { display: none; }
+
+    main.content {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 28px 80px;
+    }
+    section { margin-bottom: 48px; }
+    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 22px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.015em;
+    }
+    h3 { font-size: 16px; margin: 22px 0 8px; }
+    p { margin: 8px 0 12px; color: var(--fg-muted); }
+    ul, ol { margin: 8px 0 14px; padding-left: 22px; color: var(--fg-muted); }
+    li { margin-bottom: 4px; }
+    strong { color: var(--fg); }
+
+    .lead { font-size: 16.5px; color: var(--fg-muted); margin-bottom: 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0 26px;
+    }
+    .stat-card {
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .stat-label { font-size: 12px; color: var(--fg-subtle); }
+    .stat-value { font-size: 20px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, monospace; }
+
+    .table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--bg-sidebar); font-weight: 600; color: var(--fg); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--fg-muted); }
+
+    .callout {
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+    .callout.info { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
+    .callout.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--fg); }
+    .callout.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--fg); }
+
+    .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-top: 12px; }
+    .tab-btn {
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; padding-top: 6px; }
+    .tab-panel.active { display: block; }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, monospace;
+      background: var(--bg-code);
+      color: var(--fg-muted);
+    }
+    .pill.edge { background: var(--ok-soft); color: var(--ok); }
+    .pill.node { background: var(--accent-soft); color: var(--accent-fg); }
+
+    .arch-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .arch-step {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-sidebar);
+      font-size: 13px;
+    }
+    .arch-step .num {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .arch-step strong { display: block; margin: 2px 0 4px; }
+
+    footer.doc-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--fg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .menu-btn { display: inline-block; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: 56px;
+        left: 0;
+        width: 280px;
+        max-width: 85vw;
+        z-index: 50;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      }
+      .sidebar.open { display: block; }
+      main.content { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button id="menu-toggle" class="icon-btn menu-btn" aria-label="Toggle navigation">Menu</button>
+      <span>ai-mirror</span>
+      <span class="badge">v0.1.0</span>
+    </div>
+    <div class="topbar-actions">
+      <input id="nav-search" class="search-input" type="search" placeholder="Filter docs..." aria-label="Filter documentation sections" />
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <div class="nav-group-title">Getting Started</div>
+        <a class="nav-link" href="#overview">Overview</a>
+        <a class="nav-link" href="#install">Installation &amp; Exports</a>
+        <a class="nav-link" href="#architecture">Architecture Pipeline</a>
+        <a class="nav-link" href="#quickstart">Quick Start</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Core Engine</div>
+        <a class="nav-link" href="#detector">Client Detector &amp; .md Routing</a>
+        <a class="nav-link" href="#transformer">HTML → Markdown Transformer</a>
+        <a class="nav-link" href="#agentic">Agentic Markdown</a>
+        <a class="nav-link" href="#directives">Author Directives</a>
+        <a class="nav-link" href="#safety">Security &amp; Prompt Safety</a>
+        <a class="nav-link" href="#budget-rag">Token Budget &amp; RAG Chunker</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Protocols &amp; Discovery</div>
+        <a class="nav-link" href="#headers">Headers, Content-Signal &amp; ETag</a>
+        <a class="nav-link" href="#llms-txt">/llms.txt &amp; /llms-full.txt</a>
+        <a class="nav-link" href="#discovery">robots.txt &amp; sitemap.xml</a>
+        <a class="nav-link" href="#actions-bridge">OpenAPI 3.1, MCP &amp; WebMCP</a>
+        <a class="nav-link" href="#mcp-server">Live MCP Server</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Operations</div>
+        <a class="nav-link" href="#cache">LRU + SWR Cache &amp; Warming</a>
+        <a class="nav-link" href="#routes-telemetry">Route Rules &amp; Telemetry</a>
+        <a class="nav-link" href="#audit">AI-Readiness Auditor</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Framework Adapters</div>
+        <a class="nav-link" href="#adapters">All Framework Guides</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Tooling &amp; Reference</div>
+        <a class="nav-link" href="#cli">CLI Reference</a>
+        <a class="nav-link" href="#benchmarks">Benchmarks &amp; Package Stats</a>
+        <a class="nav-link" href="#comparison">Ecosystem Comparison</a>
+        <a class="nav-link" href="#api-index">Complete API Index</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section id="overview">
+        <h1>ai-mirror Documentation</h1>
+        <p class="lead">
+          A lightweight, <strong>zero-runtime-dependency</strong> TypeScript library that serves AI-friendly
+          <strong>Agentic Markdown</strong> twins of websites via HTTP content negotiation and generates
+          <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/actions.json</code>, <code>robots.txt</code>,
+          <strong>OpenAPI 3.1</strong>, <strong>MCP servers</strong>, and <strong>W3C WebMCP</strong> descriptors.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Runtime Dependencies</div>
+            <div class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Subpath Exports</div>
+            <div class="stat-value">12</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tarball Size</div>
+            <div class="stat-value">495 kB</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Test Suite</div>
+            <div class="stat-value">76 / 76</div>
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>Pure TypeScript</strong> with dual <strong>ESM + CJS</strong> builds and bundled <code>.d.ts</code> / <code>.d.cts</code> declarations via <code>tsup</code>.</li>
+          <li><strong>Zero heavy dependencies</strong> — custom HTML5-aware tokenizer and mini-DOM (no JSDOM, Puppeteer, or <code>domino</code>).</li>
+          <li><strong>Edge-native core</strong> — <code>core</code>, <code>mcp</code>, <code>next</code>, <code>hono</code>, <code>cloudflare</code>, <code>sveltekit</code>, and <code>nuxt</code> contain zero Node-only imports.</li>
+          <li><strong>Active agent protocol</strong> — goes beyond passive reading with structured Form Action Blocks, JSON-LD extraction, explicit/synthetic DOM selectors, prompt-injection defense, and secret redaction.</li>
+        </ul>
+      </section>
+
+      <!-- INSTALL -->
+      <section id="install">
+        <h2>Installation &amp; Subpath Exports</h2>
+        <pre><code class="language-bash">npm install ai-mirror
+# or link locally during development
+npm link</code></pre>
+
+        <p>All framework peers (<code>fastify</code>, <code>next</code>, <code>vite</code>) are optional. Import only the entrypoint you need:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Subpath</th><th>Runtime</th><th>Primary Exports</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ai-mirror</code> / <code>ai-mirror/core</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td>Detector, HTML→Markdown transformer, Agentic Markdown, OpenAPI/MCP/WebMCP, safety, RAG chunker, cache, headers, discovery, rules, telemetry, auditor, <code>createMirror()</code></td></tr>
+              <tr><td><code>ai-mirror/mcp</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createMcpServer</code>, <code>createMcpHttpHandler</code>, <code>startMcpStdioServer</code></td></tr>
+              <tr><td><code>ai-mirror/fastify</code></td><td><span class="pill node">Node</span></td><td><code>aiMirrorPlugin</code>, <code>createMarkdownRewriteUrl</code></td></tr>
+              <tr><td><code>ai-mirror/express</code></td><td><span class="pill node">Node</span></td><td><code>createExpressAIMirror</code></td></tr>
+              <tr><td><code>ai-mirror/hono</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createHonoAIMirror</code>, <code>createLlmsRoute</code>, <code>createLlmsFullRoute</code>, <code>createActionsJsonRoute</code></td></tr>
+              <tr><td><code>ai-mirror/cloudflare</code></td><td><span class="pill edge">Edge</span></td><td><code>createCloudflareWorker</code></td></tr>
+              <tr><td><code>ai-mirror/next</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createAIMirrorMiddleware</code>, <code>createAIMirrorHandler</code>, <code>transformResponseToMarkdown</code>, <code>createLlmsHandler</code>, <code>createLlmsFullHandler</code></td></tr>
+              <tr><td><code>ai-mirror/vite</code></td><td><span class="pill node">Build</span></td><td><code>aiMirrorPlugin</code>, <code>generateBuildMirror</code></td></tr>
+              <tr><td><code>ai-mirror/astro</code></td><td><span class="pill node">Build</span></td><td><code>aiMirrorAstro</code></td></tr>
+              <tr><td><code>ai-mirror/sveltekit</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createSvelteKitAIMirror</code></td></tr>
+              <tr><td><code>ai-mirror/nuxt</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createNuxtAIMirror</code>, <code>createNitroLlmsHandler</code>, <code>createNitroLlmsFullHandler</code>, <code>createNitroActionsHandler</code></td></tr>
+              <tr><td><code>npx ai-mirror</code></td><td><span class="pill node">CLI</span></td><td><code>inspect</code>, <code>openapi</code>, <code>mcp</code>, <code>webmcp</code>, <code>audit</code>, <code>build</code>, <code>crawl</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section id="architecture">
+        <h2>Architecture Pipeline</h2>
+        <p>Every incoming HTML request passes through a deterministic, single-pass pipeline with zero external DOM overhead:</p>
+        <div class="arch-diagram">
+          <div class="arch-step">
+            <span class="num">01 / DETECT</span>
+            <strong>Client Negotiation</strong>
+            Checks <code>.md</code> extension, query override, <code>Accept: text/markdown</code> (with <code>q</code> values), AI User-Agents, and optional async <code>verifyBot</code>.
+          </div>
+          <div class="arch-step">
+            <span class="num">02 / PARSE</span>
+            <strong>Mini-DOM Tokenizer</strong>
+            Single-pass parser with raw-text handling, void/auto-close elements, HTML entity decoding, and <code>maxDepth</code> + <code>maxHtmlBytes</code> guards.
+          </div>
+          <div class="arch-step">
+            <span class="num">03 / TRANSFORM</span>
+            <strong>Agentic Markdown</strong>
+            Extracts JSON-LD &amp; metadata, honors <code>data-ai-*</code> directives, strips ads/hidden text, maps forms to Action Blocks, and injects selectors.
+          </div>
+          <div class="arch-step">
+            <span class="num">04 / PROTECT</span>
+            <strong>Safety &amp; Budget</strong>
+            Strips zero-width/bidi chars, redacts API keys, flags prompt injections, and optionally truncates to <code>maxTokens</code>.
+          </div>
+          <div class="arch-step">
+            <span class="num">05 / SERVE</span>
+            <strong>Cache &amp; Headers</strong>
+            LRU+SWR cache keyed by URL + FNV-1a hash, weak <code>ETag</code> / <code>304</code>, <code>Vary: Accept</code>, <code>Content-Signal</code>, and <code>x-markdown-tokens</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK START -->
+      <section id="quickstart">
+        <h2>Quick Start</h2>
+        <pre><code class="language-ts">import { createMirror, generateLlmsTxt } from 'ai-mirror/core';
+
+const mirror = createMirror({
+  cache: { maxEntries: 500, ttl: 5 * 60_000, staleWhileRevalidate: 60_000 },
+  transform: {
+    agentic: true,
+    includeFrontmatter: true,
+    prettyTables: true,
+  },
+  headers: {
+    llmsTxtUrl: '/llms.txt',
+    contentSignal: { aiTrain: true, search: true, aiInput: true },
+  },
+  routes: [
+    { match: '/admin/*', disabled: true },
+    { match: '/docs/**', transform: { maxTokens: 2000 } },
+  ],
+});
+
+const detection = await mirror.detectAsync(request.headers, request.url);
+if (detection.matched) {
+  const { markdown, estimatedTokens, semanticHash, cacheStatus } = mirror.convert(url, html);
+}
+
+// Regular browsers receive Vary: Accept, Link headers, and injected &lt;head&gt; links
+const htmlWithLinks = mirror.injectHead(html, '/pricing', 'Pricing', '/llms.txt');
+
+const llmsTxt = generateLlmsTxt({
+  title: 'Acme Docs',
+  description: 'Developer documentation mirrored in Agentic Markdown.',
+  pages: [
+    {
+      title: 'Pricing',
+      url: 'https://acme.dev/pricing/index.md',
+      description: 'Compare plans and checkout',
+      section: 'Docs',
+      contentType: 'product',
+      actionsCount: 1,
+      estimatedTokens: 440,
+    },
+  ],
+});</code></pre>
+      </section>
+
+      <!-- DETECTOR -->
+      <section id="detector">
+        <h2>Client Detector &amp; <code>.md</code> Suffix Routing</h2>
+        <p>
+          <code>detectAiClient(headers, options?, url?)</code> inspects both Web <code>Headers</code> and Node.js header objects.
+          <code>detectAiClientAsync()</code> adds async bot verification for spoofed User-Agent defense.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>checkAcceptHeader</code></td><td><code>true</code></td><td>Matches <code>text/markdown</code> or <code>text/x-markdown</code> with quality <code>q &gt; 0</code>.</td></tr>
+              <tr><td><code>requireHigherQuality</code></td><td><code>false</code></td><td>Requires <code>q(text/markdown) &gt;= q(text/html)</code> when both appear.</td></tr>
+              <tr><td><code>checkMarkdownExtension</code></td><td><code>true</code></td><td>Matches Vercel-style twin paths ending in <code>.md</code> (e.g. <code>/pricing.md</code>).</td></tr>
+              <tr><td><code>checkUserAgent</code></td><td><code>true</code></td><td>Matches 30+ built-in AI agents (case-insensitive substring).</td></tr>
+              <tr><td><code>includeDefaultUserAgents</code></td><td><code>true</code></td><td>Set <code>false</code> to rely only on <code>customUserAgents</code>.</td></tr>
+              <tr><td><code>customUserAgents</code></td><td><code>[]</code></td><td>Additional strings or <code>RegExp</code> patterns.</td></tr>
+              <tr><td><code>excludeUserAgents</code></td><td><code>[]</code></td><td>Patterns that force <code>matched: false</code>.</td></tr>
+              <tr><td><code>queryOverride</code></td><td><code>undefined</code></td><td>Optional override, e.g. <code>{ param: 'format', value: 'markdown' }</code>.</td></tr>
+              <tr><td><code>excludePaths</code></td><td><code>undefined</code></td><td>Path prefixes or <code>RegExp</code> patterns to skip (e.g. <code>['/api/']</code>).</td></tr>
+              <tr><td><code>verifyBot</code></td><td><code>undefined</code></td><td>Async hook invoked by <code>detectAiClientAsync()</code> to validate bot IPs, rDNS, or Web Bot Auth signatures.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Built-in User-Agents include:</strong> <code>GPTBot</code>, <code>ChatGPT-User</code>, <code>OAI-SearchBot</code>, <code>ClaudeBot</code>, <code>Claude-Web</code>, <code>anthropic-ai</code>, <code>PerplexityBot</code>, <code>Perplexity-User</code>, <code>Bytespider</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>, <code>CCBot</code>, <code>FacebookBot</code>, <code>Meta-ExternalAgent</code>, <code>Meta-ExternalFetcher</code>, <code>cohere-ai</code>, <code>Amazonbot</code>, <code>DuckAssistBot</code>, <code>YouBot</code>, <code>MistralAI-User</code>, <code>AI2Bot</code>, <code>Diffbot</code>, <code>Scrapy</code>, and more.</p>
+        <p>Use <code>stripMarkdownExtension('/pricing.md')</code> to map twin paths back to their HTML origin route (<code>/pricing</code>, <code>/index.md → /</code>, <code>/docs/intro/index.md → /docs/intro/</code>).</p>
+      </section>
+
+      <!-- TRANSFORMER -->
+      <section id="transformer">
+        <h2>HTML → Markdown Transformer</h2>
+        <p>
+          <code>transformHtml(html, options?)</code> returns <code>{ markdown, metadata, estimatedTokens, semanticHash, truncated?, jsonLd?, actions?, agentMetadata? }</code>.
+          <code>htmlToMarkdown(html, options?)</code> returns just the Markdown string.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>baseUrl</code></td><td><code>undefined</code></td><td>Resolves relative <code>&lt;a href&gt;</code>, <code>&lt;img src&gt;</code>, and <code>&lt;form action&gt;</code> URLs (RFC 3986 compliant, including trailing-slash directories).</td></tr>
+              <tr><td><code>removeTags</code> / <code>replaceDefaultRemoveTags</code></td><td>Built-in list</td><td>Strips <code>script</code>, <code>style</code>, <code>svg</code>, <code>math</code>, <code>iframe</code>, <code>nav</code>, <code>footer</code>, <code>noscript</code>, <code>template</code>, <code>canvas</code>, <code>video</code>, <code>audio</code>, <code>object</code>, <code>embed</code>, <code>dialog</code>, <code>menu</code>, <code>head</code>, <code>aside</code>. Interactive form tags are kept when <code>mapForms: true</code>.</td></tr>
+              <tr><td><code>keepTags</code></td><td><code>undefined</code></td><td>Explicitly preserve tags from the default removal list (e.g. <code>['footer']</code>).</td></tr>
+              <tr><td><code>aggressiveNoiseReduction</code></td><td><code>true</code></td><td>Token-anchored removal of ad slots, cookie/GDPR banners, newsletter popups, social bars, sidebars, tracking pixels, and <code>aria-hidden="true"</code> (avoids false positives like <code>.address</code> or <code>.download</code>).</td></tr>
+              <tr><td><code>preferMainContent</code></td><td><code>true</code></td><td>Prefers a single <code>&lt;main&gt;</code>, <code>[role="main"]</code>, or <code>&lt;article&gt;</code> container with substantial text.</td></tr>
+              <tr><td><code>includeImages</code></td><td><code>true</code></td><td>Includes images (skipping 0×0 / 1×1 tracking pixels and empty GIF beacons).</td></tr>
+              <tr><td><code>includeFrontmatter</code></td><td><code>false</code></td><td>Prepends YAML frontmatter (<code>title</code>, <code>description</code>, <code>url</code>, <code>author</code>, <code>published</code>, <code>lang</code>).</td></tr>
+              <tr><td><code>prettyTables</code></td><td><code>true</code></td><td>Pads columns cleanly, honors alignments (<code>:---</code>, <code>:---:</code>, <code>---:</code>), escapes <code>|</code>, handles <code>colspan</code>, and promotes first row if <code>&lt;thead&gt;</code> is missing.</td></tr>
+              <tr><td><code>bulletListMarker</code> / <code>codeFence</code></td><td><code>'-'</code> / <code>'```'</code></td><td>Customize list markers and dynamic-length code fences with language class extraction.</td></tr>
+              <tr><td><code>prependTitleIfMissingH1</code></td><td><code>false</code></td><td>Prepends <code># &lt;title&gt;</code> if no <code>&lt;h1&gt;</code> is present.</td></tr>
+              <tr><td><code>maxHtmlBytes</code></td><td><code>5_242_880</code></td><td>5 MiB guard; throws <code>HtmlSizeLimitError</code> (HTTP adapters skip gracefully with <code>x-ai-mirror: skipped-too-large</code>).</td></tr>
+              <tr><td><code>maxDepth</code></td><td><code>256</code></td><td>Caps DOM nesting depth against adversarial deeply nested HTML.</td></tr>
+              <tr><td><code>maxTokens</code></td><td><code>undefined</code></td><td>Priority token budget cap (see <a href="#budget-rag">Token Budget</a>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AGENTIC -->
+      <section id="agentic">
+        <h2>Agentic Markdown</h2>
+        <p>Enabled by default (<code>agentic: true</code>). Set <code>agentic: false</code> for minimal passive reading mode, or toggle individual flags: <code>extractJsonLd</code>, <code>mapForms</code>, <code>injectSelectors</code>, and <code>extendedFrontmatter</code>.</p>
+
+        <h3>1. Semantic Action &amp; Form Mapping</h3>
+        <p>Captures <code>action</code>, <code>method</code>, <code>enctype</code> / <code>data-content-type</code>, labels (<code>&lt;label for&gt;</code>, wrapping label, <code>aria-label</code>), placeholders, <code>required</code> flags, default values, <code>&lt;select&gt;</code> options, merged radio groups, checkboxes, hidden inputs, and submit button metadata:</p>
+        <pre><code class="language-markdown">### Action: Checkout Plan {#checkout-form aria-label="Checkout Plan"}
+- **Endpoint:** `POST /api/checkout`
+- **Content-Type:** `application/json`
+- **Parameters:**
+  - `plan` (select, required): "pro" | Options: ["free","pro","enterprise"] {#plan-select}
+  - `email` (email, required): string | Placeholder: "you@company.com" | Label: "Work Email" {#email-input}
+  - `newsletter` (checkbox, optional): "true" {ref="input-1"}
+- **Submit:** [Button: Start Checkout] {data-testid="checkout-submit"}</code></pre>
+
+        <h3>2. Actionable Selectors</h3>
+        <p>Preserves explicit <code>id</code> (<code>#id</code>), <code>data-testid</code>, and <code>aria-label</code> attributes on links, buttons, forms, and inputs. When none exist, injects compact sequential synthetic refs (<code>{ref="link-1"}</code>, <code>{ref="btn-1"}</code>, <code>{ref="input-1"}</code>, <code>{ref="form-1"}</code>, <code>{ref="select-1"}</code>, <code>{ref="textarea-1"}</code>).</p>
+
+        <h3>3. Sanitized JSON-LD Extraction</h3>
+        <p>Parses <code>&lt;script type="application/ld+json"&gt;</code>, skips malformed JSON gracefully, strips prototype-pollution keys (<code>__proto__</code>, <code>constructor</code>, <code>prototype</code>), escapes <code>&lt;/script</code>, caps recursion depth, and injects a <code>```json:ld</code> block directly below the frontmatter.</p>
+
+        <h3>4. Extended YAML Frontmatter</h3>
+        <pre><code class="language-yaml">---
+title: "Acme Pricing &amp; Plans"
+description: "Compare Free, Pro, and Enterprise tiers."
+lang: en
+content_type: product
+auth_required: false
+actions:
+  - POST /api/checkout
+links_count:
+  internal: 4
+  external: 2
+---</code></pre>
+      </section>
+
+      <!-- DIRECTIVES -->
+      <section id="directives">
+        <h2>Declarative Author Directives</h2>
+        <p>Override heuristics directly in HTML markup with zero configuration:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Attribute</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td><code>data-ai-ignore</code> / <code>data-ai-exclude</code></td><td>Always strip element and its descendants, even inside <code>&lt;main&gt;</code>.</td></tr>
+              <tr><td><code>data-ai-keep</code> / <code>data-ai-include</code></td><td>Always preserve element, even inside <code>&lt;footer&gt;</code>, <code>&lt;aside&gt;</code>, or noise classes.</td></tr>
+              <tr><td><code>data-ai-redact</code> / <code>data-ai-sensitive</code></td><td>Replace element content with <code>[REDACTED]</code> and increment <code>agentMetadata.redactions</code>.</td></tr>
+              <tr><td><code>data-ai-summary="..."</code></td><td>Prepend a <code>&gt; **Summary:** ...</code> callout above the element's content.</td></tr>
+              <tr><td><code>data-ai-action="..."</code></td><td>Override the Action Block title derived for a <code>&lt;form&gt;</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SAFETY -->
+      <section id="safety">
+        <h2>Security &amp; Prompt-Injection Safety</h2>
+        <p>Enabled by default (<code>sanitizePromptInjection: true</code>, <code>redactSecrets: true</code>, <code>redactEmails: false</code>):</p>
+        <ul>
+          <li><strong>Visually hidden text removal</strong> — strips <code>display: none</code>, <code>visibility: hidden</code>, <code>opacity: 0</code>, <code>font-size: 0</code>, <code>color: transparent</code>, and negative off-screen <code>text-indent</code>.</li>
+          <li><strong>Invisible character stripping</strong> — removes zero-width spaces and directional bidi override characters (<code>\u200B</code>–<code>\u200F</code>, <code>\u202A</code>–<code>\u202E</code>, <code>\u2060</code>–<code>\u206F</code>, <code>\uFEFF</code>).</li>
+          <li><strong>Prompt-injection detection</strong> — scans cleaned Markdown for common override/exfiltration phrases and populates <code>agentMetadata.securityWarnings</code> without corrupting legitimate prose.</li>
+          <li><strong>Secret &amp; PII redaction</strong> — replaces high-confidence API key patterns (<code>sk-...</code>, <code>ghp_...</code>, <code>AKIA...</code>, <code>AIza...</code>, <code>Bearer ...</code>) with <code>[REDACTED_SECRET]</code>, and optionally masks emails with <code>[REDACTED_EMAIL]</code>.</li>
+        </ul>
+      </section>
+
+      <!-- BUDGET & RAG -->
+      <section id="budget-rag">
+        <h2>Token Budget &amp; Heading-Aware RAG Chunker</h2>
+        <h3>Priority Truncation (<code>maxTokens</code>)</h3>
+        <p><code>applyTokenBudget(markdown, { maxTokens, sourceUrl })</code> (or <code>transformHtml(html, { maxTokens })</code>) keeps YAML frontmatter, <code>```json:ld</code>, primary headings, and Action Blocks first, then trims lower-priority prose with a continuation notice and sets <code>x-markdown-truncated: 1</code> on HTTP responses.</p>
+
+        <h3>RAG Chunker (<code>chunkMarkdown</code>)</h3>
+        <pre><code class="language-ts">import { chunkMarkdown } from 'ai-mirror/core';
+
+const chunks = chunkMarkdown(markdown, {
+  maxChunkTokens: 500,
+  overlapTokens: 50,
+  splitLevel: 3, // split on h1-h3
+  includeHeadingContext: true,
+  sourceUrl: 'https://acme.dev/docs/auth',
+});
+// Each chunk: { id, index, headings, headingPath, content, estimatedTokens, metadata }</code></pre>
+        <p>Never splits inside fenced code blocks (<code>```</code> or <code>~~~</code>). Deterministic FNV-1a <code>id</code> makes vector DB upserts idempotent.</p>
+      </section>
+
+      <!-- HEADERS -->
+      <section id="headers">
+        <h2>Headers, <code>Content-Signal</code> &amp; Weak <code>ETag</code> / <code>304</code></h2>
+        <ul>
+          <li><code>Vary: Accept</code> — appended idempotently so CDNs cache HTML and Markdown separately.</li>
+          <li><code>Content-Signal</code> — aligned with Cloudflare's Content Signals framework (defaults to <code>ai-train=yes, search=yes, ai-input=yes</code>; pass <code>contentSignal: { aiTrain: false, search: true, aiInput: true }</code> or <code>false</code> to omit).</li>
+          <li><code>Link</code> + HTML <code>&lt;head&gt;</code> injection — idempotently injects <code>&lt;link rel="alternate" type="text/markdown" href="..."&gt;</code> and <code>&lt;link rel="describedby" type="text/plain" href="/llms.txt"&gt;</code>.</li>
+          <li>Weak <code>ETag</code> &amp; <code>304 Not Modified</code> — <code>buildWeakEtag(result.semanticHash)</code> emits <code>W/"&lt;fnv1a&gt;"</code> ignoring script/ad/nonce churn; <code>matchesIfNoneMatch()</code> handles weak/strong comparisons, lists, and <code>*</code>.</li>
+          <li><code>X-AI-Mirror</code> (<code>hit</code> | <code>stale</code> | <code>miss</code> | <code>skipped-too-large</code>), <code>X-Markdown-Tokens</code>, and <code>X-Markdown-Truncated</code>.</li>
+        </ul>
+      </section>
+
+      <!-- LLMS.TXT -->
+      <section id="llms-txt">
+        <h2><code>/llms.txt</code> &amp; <code>/llms-full.txt</code></h2>
+        <p>Follows the <code>llmstxt.org</code> specification with optional compact agent capability hints when available:</p>
+        <pre><code class="language-markdown"># Acme API
+
+&gt; Developer docs mirrored in Agentic Markdown.
+
+## Docs
+
+- [Pricing](https://acme.dev/pricing/index.md): Compare tiers [product, 1 action, ~440 tokens]
+- [Sign In](https://acme.dev/login/index.md): Authenticate [auth, auth required, 1 action]</code></pre>
+      </section>
+
+      <!-- DISCOVERY -->
+      <section id="discovery">
+        <h2>AI-Aware <code>robots.txt</code> &amp; <code>sitemap.xml</code></h2>
+        <pre><code class="language-ts">import {
+  generateLlmsFromSitemap,
+  generateRobotsTxt,
+  parseSitemapXml,
+} from 'ai-mirror/core';
+
+const robots = generateRobotsTxt({
+  siteUrl: 'https://acme.dev',
+  allowAiBots: ['GPTBot', 'ClaudeBot'],
+  disallowAiBots: ['Bytespider'],
+  disallowPaths: ['/admin/'],
+  contentSignal: { aiTrain: false, search: true, aiInput: true },
+});
+
+const parsed = parseSitemapXml(sitemapXml); // supports &lt;urlset&gt; &amp; &lt;sitemapindex&gt;
+const llmsConfig = generateLlmsFromSitemap(sitemapXml, { title: 'Acme', maxPages: 100 });</code></pre>
+      </section>
+
+      <!-- ACTIONS BRIDGE -->
+      <section id="actions-bridge">
+        <h2>OpenAPI 3.1, MCP Tools, <code>/actions.json</code> &amp; W3C WebMCP</h2>
+        <pre><code class="language-ts">import {
+  actionsToMcpTools,
+  actionsToOpenApi,
+  actionsToWebMcp,
+  generateActionsManifest,
+  generateWebMcpScript,
+  transformHtml,
+} from 'ai-mirror/core';
+
+const { actions = [] } = transformHtml(html, { baseUrl: 'https://acme.dev/pricing' });
+
+const openapi = actionsToOpenApi(actions, { title: 'Acme API', serverUrl: 'https://acme.dev' });
+const mcpTools = actionsToMcpTools(actions);
+const manifest = generateActionsManifest({
+  title: 'Acme',
+  siteUrl: 'https://acme.dev',
+  pages: [{ title: 'Pricing', url: 'https://acme.dev/pricing', actions }],
+});
+
+// W3C WebMCP descriptors + browser registration snippet
+const webMcpTools = actionsToWebMcp(actions); // readOnlyHint, destructiveHint, idempotentHint
+const browserSnippet = generateWebMcpScript(actions);</code></pre>
+      </section>
+
+      <!-- MCP SERVER -->
+      <section id="mcp-server">
+        <h2>Live MCP Server (<code>ai-mirror/mcp</code>)</h2>
+        <p>Zero-dependency JSON-RPC 2.0 server supporting <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, and <code>resources/read</code>. Exposes <code>read_page</code>, <code>search_llms_txt</code>, and one tool per discovered form action (dry-run by default unless <code>allowActionExecution: true</code> or a custom <code>actionExecutor</code> is provided).</p>
+        <pre><code class="language-ts">import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'ai-mirror/mcp';
+
+const server = createMcpServer({
+  name: 'acme-docs-mcp',
+  siteUrl: 'https://acme.dev',
+  llms: { title: 'Acme', pages: [] },
+  actions: [],
+  allowActionExecution: false,
+});
+
+// Streamable HTTP (Next.js / Hono / Cloudflare Workers / Node)
+export const POST = createMcpHttpHandler(server);
+
+// Or stdio transport (Claude Desktop / Cursor)
+startMcpStdioServer(server);</code></pre>
+      </section>
+
+      <!-- CACHE -->
+      <section id="cache">
+        <h2>LRU + SWR Cache &amp; Cache Warming</h2>
+        <ul>
+          <li><strong>O(1) LRU eviction</strong> with both <code>maxEntries</code> (default <code>500</code>) and <code>maxBytes</code> (default 50 MiB).</li>
+          <li><strong>TTL + Stale-While-Revalidate</strong> (<code>ttl: 300_000</code>, <code>staleWhileRevalidate: 60_000</code>) with in-flight promise deduplication.</li>
+          <li><strong>Content-hash invalidation</strong> via pure-TS dual 32-bit FNV-1a (<code>generateCacheKey(url, html)</code>).</li>
+          <li><strong>Pre-warming</strong> via <code>await mirror.warm(urls, { concurrency: 4, fetcher? })</code>.</li>
+        </ul>
+      </section>
+
+      <!-- ROUTES & TELEMETRY -->
+      <section id="routes-telemetry">
+        <h2>Per-Route Rules &amp; Telemetry Stats</h2>
+        <pre><code class="language-ts">import { createMirror, createStatsCollector } from 'ai-mirror/core';
+
+const stats = createStatsCollector(500);
+const mirror = createMirror({
+  stats,
+  routes: [
+    { match: '/admin/*', disabled: true },
+    { match: '/blog/**', transform: { agentic: false } },
+    { match: /^\/docs\//, transform: { maxTokens: 2000 }, cacheTtl: 10 * 60_000 },
+  ],
+});
+
+// Snapshot: totalRequests, mirroredRequests, notModifiedResponses,
+// cacheHitRate, totalTokensSaved, botBreakdown, topRoutes
+console.log(stats.snapshot());</code></pre>
+      </section>
+
+      <!-- AUDIT -->
+      <section id="audit">
+        <h2>AI-Readiness Auditor</h2>
+        <p><code>auditHtmlForAi(html, { headers?, baseUrl? })</code> scores any page <strong>0–100 (Grade A–F)</strong> across 9 weighted checks:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Check</th><th>Max Points</th></tr></thead>
+            <tbody>
+              <tr><td>Document <code>&lt;title&gt;</code> present</td><td>10</td></tr>
+              <tr><td>Meta description present</td><td>10</td></tr>
+              <tr><td>Primary <code>&lt;h1&gt;</code> heading preserved</td><td>10</td></tr>
+              <tr><td>Structured JSON-LD schema present</td><td>15</td></tr>
+              <tr><td>Markdown / <code>llms.txt</code> discovery <code>&lt;link&gt;</code> tags</td><td>15</td></tr>
+              <tr><td>Forms have semantic labels / placeholders</td><td>10</td></tr>
+              <tr><td><code>Vary: Accept</code> &amp; <code>Content-Signal</code> headers</td><td>10</td></tr>
+              <tr><td>No prompt-injection patterns detected</td><td>10</td></tr>
+              <tr><td>No exposed API keys or secrets detected</td><td>10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADAPTERS -->
+      <section id="adapters">
+        <h2>Framework Adapters</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="fastify">Fastify</button>
+          <button class="tab-btn" data-tab="express">Express</button>
+          <button class="tab-btn" data-tab="next">Next.js</button>
+          <button class="tab-btn" data-tab="hono">Hono</button>
+          <button class="tab-btn" data-tab="cloudflare">Cloudflare</button>
+          <button class="tab-btn" data-tab="vite">Vite / Astro</button>
+          <button class="tab-btn" data-tab="sveltekit">SvelteKit / Nuxt</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="fastify">
+          <pre><code class="language-ts">import Fastify from 'fastify';
+import { aiMirrorPlugin, createMarkdownRewriteUrl } from 'ai-mirror/fastify';
+
+const app = Fastify({ rewriteUrl: createMarkdownRewriteUrl() });
+await app.register(aiMirrorPlugin, {
+  siteUrl: 'https://acme.dev',
+  transform: { includeFrontmatter: true },
+  headers: { contentSignal: { aiTrain: true, search: true, aiInput: true } },
+  llms: { config: { title: 'Acme', pages: [] } },
+  actions: { config: { title: 'Acme Actions', pages: [] } },
+  robots: { siteUrl: 'https://acme.dev', allowAiBots: ['GPTBot'] },
+  statsEndpoint: true, // mounts GET /_ai-mirror/stats
+});</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="express">
+          <pre><code class="language-ts">import express from 'express';
+import { createExpressAIMirror } from 'ai-mirror/express';
+
+const app = express();
+app.use(createExpressAIMirror({
+  siteUrl: 'https://acme.dev',
+  llms: { config: { title: 'Acme', pages: [] } },
+  actions: { config: { title: 'Acme Actions', pages: [] } },
+}));</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="next">
+          <pre><code class="language-ts">// middleware.ts
+import { createAIMirrorMiddleware } from 'ai-mirror/next';
+export const middleware = createAIMirrorMiddleware({
+  rewritePath: '/api/ai-mirror',
+  headers: { llmsTxtUrl: '/llms.txt' },
+});
+
+// app/llms.txt/route.ts
+import { createLlmsHandler } from 'ai-mirror/next';
+export const GET = createLlmsHandler({ title: 'Acme', pages: [] });
+
+// app/llms-full.txt/route.ts
+import { createLlmsFullHandler } from 'ai-mirror/next';
+export const GET = createLlmsFullHandler({ title: 'Acme', pages: [] });
+
+// app/api/ai-mirror/route.ts
+import { transformResponseToMarkdown } from 'ai-mirror/next';
+export async function GET(request: Request) {
+  const target = new URL(request.url).searchParams.get('path') ?? '/';
+  const res = await fetch(new URL(target, request.url), { headers: { accept: 'text/html' } });
+  return transformResponseToMarkdown(request, res);
+}</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="hono">
+          <pre><code class="language-ts">import { Hono } from 'hono';
+import {
+  createActionsJsonRoute,
+  createHonoAIMirror,
+  createLlmsFullRoute,
+  createLlmsRoute,
+} from 'ai-mirror/hono';
+
+const app = new Hono();
+app.use('*', createHonoAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } }));
+app.get('/llms.txt', createLlmsRoute({ title: 'Acme', pages: [] }));
+app.get('/llms-full.txt', createLlmsFullRoute({ title: 'Acme', pages: [] }));
+app.get('/actions.json', createActionsJsonRoute({ title: 'Acme', pages: [] }));</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="cloudflare">
+          <pre><code class="language-ts">import { createCloudflareWorker } from 'ai-mirror/cloudflare';
+
+export default createCloudflareWorker((request) => fetch(request), {
+  headers: { contentSignal: { aiTrain: false, search: true, aiInput: true } },
+  llms: { config: { title: 'Acme Edge', pages: [] } },
+  actions: { config: { title: 'Acme Actions', pages: [] } },
+});
+// Automatically rewrites GET /pricing.md -> /pricing and returns Markdown!</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="vite">
+          <pre><code class="language-ts">// vite.config.ts
+import { defineConfig } from 'vite';
+import { aiMirrorPlugin } from 'ai-mirror/vite';
+
+export default defineConfig({
+  plugins: [
+    aiMirrorPlugin({
+      siteTitle: 'Acme Docs',
+      siteDescription: 'Static docs mirrored to Agentic Markdown.',
+      siteUrl: 'https://acme.dev',
+    }),
+  ],
+});
+
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import { aiMirrorAstro } from 'ai-mirror/astro';
+
+export default defineConfig({
+  integrations: [aiMirrorAstro({ siteTitle: 'Acme Astro', siteUrl: 'https://acme.dev' })],
+});</code></pre>
+        </div>
+
+        <div class="tab-panel" data-panel="sveltekit">
+          <pre><code class="language-ts">// SvelteKit: src/hooks.server.ts
+import { createSvelteKitAIMirror } from 'ai-mirror/sveltekit';
+export const handle = createSvelteKitAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } });
+
+// Nuxt 3 / Nitro plugin
+import {
+  createNitroActionsHandler,
+  createNitroLlmsHandler,
+  createNuxtAIMirror,
+} from 'ai-mirror/nuxt';
+
+const renderHook = createNuxtAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } });
+export const llmsHandler = createNitroLlmsHandler({ title: 'Acme', pages: [] });
+export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: [] });</code></pre>
+        </div>
+      </section>
+
+      <!-- CLI -->
+      <section id="cli">
+        <h2>CLI Reference (<code>npx ai-mirror</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>ai-mirror inspect &lt;url|file&gt;</code></td><td>Show HTML vs Markdown size, token savings, <code>semanticHash</code>, content type, auth flag, JSON-LD &amp; actions. Flags: <code>--json</code>, <code>--markdown</code>, <code>--minimal</code>, <code>--max-tokens &lt;n&gt;</code>.</td></tr>
+              <tr><td><code>ai-mirror openapi &lt;url|file&gt;</code></td><td>Emit OpenAPI 3.1.0 JSON for detected form actions.</td></tr>
+              <tr><td><code>ai-mirror mcp &lt;url|file&gt;</code></td><td>Emit MCP tool definitions JSON.</td></tr>
+              <tr><td><code>ai-mirror webmcp &lt;url|file&gt;</code></td><td>Emit W3C WebMCP descriptors (add <code>--script</code> for inline browser tag).</td></tr>
+              <tr><td><code>ai-mirror audit &lt;url|file&gt;</code></td><td>Score a page 0–100 (Grade A–F) for AI-readiness and safety. Flag: <code>--json</code>.</td></tr>
+              <tr><td><code>ai-mirror build &lt;dir&gt;</code></td><td>Generate parallel <code>.md</code> twins, enriched <code>llms.txt</code>, <code>llms-full.txt</code>, and <code>actions.json</code>.</td></tr>
+              <tr><td><code>ai-mirror crawl &lt;url&gt;</code></td><td>Crawl a live origin (seeds from <code>sitemap.xml</code>) into <code>.md</code> files + <code>llms.txt</code>, <code>llms-full.txt</code>, <code>actions.json</code>, <code>openapi.json</code>, and <code>robots.txt</code>. Flags: <code>--out</code>, <code>--max-pages</code>, <code>--delay</code>, <code>--no-sitemap</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BENCHMARKS -->
+      <section id="benchmarks">
+        <h2>Benchmarks &amp; Package Stats</h2>
+        <p>Run <code>npm run bench</code> locally (Node 22, realistic synthetic HTML with tables, code, nav, ads, scripts, forms, and JSON-LD):</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tier</th><th>HTML</th><th>Markdown</th><th>Token Savings</th><th>Median</th><th>p95</th><th>Throughput</th></tr></thead>
+            <tbody>
+              <tr><td>Small</td><td>3.8 KB</td><td>1.6 KB</td><td>56.8%</td><td>0.63 ms</td><td>1.37 ms</td><td>1,267 ops/s</td></tr>
+              <tr><td>Medium</td><td>22.9 KB</td><td>10.2 KB</td><td>55.3%</td><td>4.48 ms</td><td>5.81 ms</td><td>215 ops/s</td></tr>
+              <tr><td>Large</td><td>86.7 KB</td><td>39.0 KB</td><td>54.9%</td><td>53.03 ms</td><td>58.74 ms</td><td>19 ops/s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ok">
+          <strong>Slim build:</strong> Minified dual ESM + CJS output with sourcemaps excluded from published npm files — <strong>495.4 kB tarball</strong> (1.5 MB unpacked, 61 files, 0 runtime dependencies).
+        </div>
+      </section>
+
+      <!-- COMPARISON -->
+      <section id="comparison">
+        <h2>Ecosystem Comparison</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Capability</th><th>ai-mirror</th><th>Cloudflare MD</th><th>markdown-for-agents</th><th>WebMCP</th><th>Firecrawl / Jina</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Origin-side, zero browser</td><td>Yes</td><td>Yes (CF only)</td><td>Yes</td><td>Browser API</td><td>No (external API)</td></tr>
+              <tr><td>Zero runtime dependencies</td><td>Yes</td><td>Managed edge</td><td>No</td><td>Spec</td><td>No</td></tr>
+              <tr><td><code>Accept: text/markdown</code> &amp; <code>.md</code></td><td>Yes</td><td>Accept only</td><td>Accept</td><td>No</td><td>No</td></tr>
+              <tr><td><code>Content-Signal</code> &amp; <code>ETag</code>/<code>304</code></td><td>Yes</td><td>Content-Signal</td><td>No</td><td>No</td><td>No</td></tr>
+              <tr><td>Form Action Blocks &amp; selectors</td><td>Yes</td><td>No</td><td>No</td><td>Browser tools</td><td>No</td></tr>
+              <tr><td>JSON-LD <code>json:ld</code> block</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Partial</td></tr>
+              <tr><td>OpenAPI 3.1 + MCP + WebMCP</td><td>Yes</td><td>No</td><td>No</td><td>WebMCP only</td><td>MCP only</td></tr>
+              <tr><td>Prompt-injection &amp; secret guard</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+              <tr><td>RAG chunker &amp; AI-readiness audit</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- API INDEX -->
+      <section id="api-index">
+        <h2>Complete API Index (<code>ai-mirror/core</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Module</th><th>Exports</th></tr></thead>
+            <tbody>
+              <tr><td><code>detector</code></td><td><code>DEFAULT_AI_USER_AGENTS</code>, <code>detectAiClient</code>, <code>detectAiClientAsync</code>, <code>shouldServeMarkdown</code>, <code>getHeaderValue</code></td></tr>
+              <tr><td><code>parser</code></td><td><code>parseHtml</code>, <code>findElement</code>, <code>findAllElements</code>, <code>getTextContent</code>, <code>decodeHtmlEntities</code>, <code>escapeHtmlAttribute</code></td></tr>
+              <tr><td><code>transformer</code></td><td><code>transformHtml</code>, <code>htmlToMarkdown</code>, <code>estimateTokens</code>, <code>DEFAULT_REMOVE_TAGS</code>, <code>HtmlSizeLimitError</code></td></tr>
+              <tr><td><code>agentic</code></td><td><code>SelectorRegistry</code>, <code>extractJsonLdSchemas</code>, <code>renderJsonLdBlock</code>, <code>parseFormAction</code>, <code>renderAgentActionBlock</code>, <code>inferAuthRequired</code>, <code>countLinks</code>, <code>inferContentType</code></td></tr>
+              <tr><td><code>actions</code></td><td><code>actionsToOpenApi</code>, <code>actionsToMcpTools</code>, <code>generateActionsManifest</code>, <code>actionsToWebMcp</code>, <code>generateWebMcpScript</code></td></tr>
+              <tr><td><code>safety</code></td><td><code>isVisuallyHiddenStyle</code>, <code>stripInvisibleChars</code>, <code>detectPromptInjections</code>, <code>redactSecrets</code></td></tr>
+              <tr><td><code>budget</code> / <code>chunker</code></td><td><code>applyTokenBudget</code>, <code>chunkMarkdown</code></td></tr>
+              <tr><td><code>headers</code></td><td><code>appendVaryHeader</code>, <code>appendLinkHeader</code>, <code>deriveMarkdownUrl</code>, <code>stripMarkdownExtension</code>, <code>formatContentSignal</code>, <code>buildHeadDiscoveryTags</code>, <code>injectMarkdownLink</code>, <code>applyVaryAndLinkHeaders</code>, <code>buildWeakEtag</code>, <code>matchesIfNoneMatch</code>, <code>buildMarkdownResponseHeaders</code></td></tr>
+              <tr><td><code>llms</code> / <code>discovery</code></td><td><code>generateLlmsTxt</code>, <code>generateLlmsFullTxt</code>, <code>inferSectionFromPath</code>, <code>generateRobotsTxt</code>, <code>parseSitemapXml</code>, <code>generateLlmsFromSitemap</code></td></tr>
+              <tr><td><code>cache</code> / <code>rules</code> / <code>telemetry</code> / <code>audit</code></td><td><code>LRUCache</code>, <code>createCache</code>, <code>fastHash</code>, <code>generateCacheKey</code>, <code>matchRouteRule</code>, <code>createStatsCollector</code>, <code>auditHtmlForAi</code></td></tr>
+              <tr><td><code>mirror</code></td><td><code>createMirror</code> (<code>detect</code>, <code>detectAsync</code>, <code>convert</code>, <code>injectHead</code>, <code>matchRoute</code>, <code>warm</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>ai-mirror v0.1.0 &middot; MIT License</span>
+        <span>Zero runtime dependencies &middot; Dual ESM + CJS</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const menuBtn = document.getElementById('menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+      const searchInput = document.getElementById('nav-search');
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+      // Restore theme preference
+      try {
+        const saved = localStorage.getItem('ai-mirror-theme');
+        if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      } catch (_) {}
+      const syncThemeLabel = () => {
+        themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+      };
+      syncThemeLabel();
+
+      themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('ai-mirror-theme', next); } catch (_) {}
+        syncThemeLabel();
+      });
+
+      menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+      navLinks.forEach((link) => link.addEventListener('click', () => sidebar.classList.remove('open')));
+
+      // Sidebar live search filter
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        navLinks.forEach((link) => {
+          const id = (link.getAttribute('href') || '').slice(1);
+          const section = id ? document.getElementById(id) : null;
+          const haystack = (link.textContent + ' ' + (section ? section.textContent : '')).toLowerCase();
+          link.classList.toggle('hidden', Boolean(q) && !haystack.includes(q));
+        });
+      });
+
+      // Active section highlight
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+          });
+        },
+        { rootMargin: '-20% 0px -70% 0px' },
+      );
+      document.querySelectorAll('main section[id]').forEach((sec) => observer.observe(sec));
+
+      // Framework tabs
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          tabPanels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-panel') === target));
+        });
+      });
+
+      // Copy buttons on all code blocks
+      document.querySelectorAll('pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.type = 'button';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent || pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = 'Copy'), 1200);
+          } catch (_) {}
+        });
+        pre.appendChild(btn);
+      });
+    })();
+  </script>
+</body>
+</html>

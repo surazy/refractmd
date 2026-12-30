@@ -7,6 +7,7 @@ Lightweight, **zero-runtime-dependency** TypeScript library that serves AI-frien
 - Edge-runtime compatible (`core`, `next`, `hono`, `cloudflare` contain zero `node:*` imports)
 - Built-in CLI (`npx ai-mirror`) for inspecting pages, exporting OpenAPI/MCP, and building static mirrors
 - Security safeguards: `maxHtmlBytes` (default 5 MiB), `maxDepth` (default 256), JSON-LD prototype stripping & `</script>` escaping
+- Full offline HTML documentation: [`docs/index.html`](./docs/index.html)
 
 ## Installation
 
