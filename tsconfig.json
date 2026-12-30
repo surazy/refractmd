@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "paths": {
+      "ai-mirror": ["./src/index.ts"],
+      "ai-mirror/core": ["./src/core/index.ts"],
+      "ai-mirror/fastify": ["./src/fastify/index.ts"],
+      "ai-mirror/express": ["./src/express/index.ts"],
+      "ai-mirror/hono": ["./src/hono/index.ts"],
+      "ai-mirror/cloudflare": ["./src/cloudflare/index.ts"],
+      "ai-mirror/next": ["./src/next/index.ts"],
+      "ai-mirror/vite": ["./src/vite/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "examples/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
