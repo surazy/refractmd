@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createAIMirrorHandler,
-  createAIMirrorMiddleware,
+  createRefractMDHandler,
+  createRefractMDMiddleware,
   createLlmsFullHandler,
   createLlmsHandler,
 } from '../src/next/index';
 
-describe('ai-mirror/next', () => {
+describe('refractmd/next', () => {
   const html = `
     <!doctype html>
     <html>
@@ -18,8 +18,8 @@ describe('ai-mirror/next', () => {
     </html>
   `;
 
-  it('transforms HTML responses inside createAIMirrorHandler with caching', async () => {
-    const handler = createAIMirrorHandler(
+  it('transforms HTML responses inside createRefractMDHandler with caching', async () => {
+    const handler = createRefractMDHandler(
       async () =>
         new Response(html, {
           status: 200,
@@ -49,7 +49,7 @@ describe('ai-mirror/next', () => {
     );
     expect(mdRes1.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
     expect(mdRes1.headers.get('vary')).toContain('Accept');
-    expect(mdRes1.headers.get('x-ai-mirror')).toBe('miss');
+    expect(mdRes1.headers.get('x-refractmd')).toBe('miss');
     const md1 = await mdRes1.text();
     expect(md1).toContain('# Next.js Twin');
     expect(md1).not.toContain('Top Nav');
@@ -60,13 +60,13 @@ describe('ai-mirror/next', () => {
         headers: { accept: 'text/markdown' },
       }),
     );
-    expect(mdRes2.headers.get('x-ai-mirror')).toBe('hit');
+    expect(mdRes2.headers.get('x-refractmd')).toBe('hit');
     expect(await mdRes2.text()).toBe(md1);
   });
 
-  it('rewrites AI requests in createAIMirrorMiddleware when rewritePath is set', () => {
-    const middleware = createAIMirrorMiddleware({
-      rewritePath: '/api/ai-mirror',
+  it('rewrites AI requests in createRefractMDMiddleware when rewritePath is set', () => {
+    const middleware = createRefractMDMiddleware({
+      rewritePath: '/api/refractmd',
       headers: { llmsTxtUrl: '/llms.txt' },
     });
 
@@ -75,10 +75,10 @@ describe('ai-mirror/next', () => {
         headers: { 'user-agent': 'ClaudeBot/1.0' },
       }),
     );
-    expect(botRes.headers.get('x-ai-mirror-matched')).toBe('1');
-    expect(botRes.headers.get('x-ai-mirror-agent')).toBe('ClaudeBot');
+    expect(botRes.headers.get('x-refractmd-matched')).toBe('1');
+    expect(botRes.headers.get('x-refractmd-agent')).toBe('ClaudeBot');
     expect(botRes.headers.get('x-middleware-rewrite')).toBe(
-      'https://example.com/api/ai-mirror?path=%2Fblog%2Fpost-1%3Ftab%3Dcode',
+      'https://example.com/api/refractmd?path=%2Fblog%2Fpost-1%3Ftab%3Dcode',
     );
     expect(botRes.headers.get('vary')).toContain('Accept');
 
@@ -88,7 +88,7 @@ describe('ai-mirror/next', () => {
       }),
     );
     expect(humanRes.headers.get('x-middleware-next')).toBe('1');
-    expect(humanRes.headers.get('x-ai-mirror-matched')).toBeNull();
+    expect(humanRes.headers.get('x-refractmd-matched')).toBeNull();
     expect(humanRes.headers.get('link')).toContain('rel="alternate"; type="text/markdown"');
   });
 

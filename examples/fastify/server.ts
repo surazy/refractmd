@@ -1,9 +1,9 @@
 import Fastify from 'fastify';
-import { aiMirrorPlugin } from 'ai-mirror/fastify';
+import { refractMdPlugin } from 'refractmd/fastify';
 
 const app = Fastify({ logger: true });
 
-await app.register(aiMirrorPlugin, {
+await app.register(refractMdPlugin, {
   siteUrl: 'https://example.com',
   // Cache configuration (in-memory LRU + SWR)
   cache: {

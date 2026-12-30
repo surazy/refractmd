@@ -4,19 +4,19 @@ import {
   estimateTokens,
   type ActionsManifest,
   type AgentAction,
-  type AIMirror,
+  type RefractMD,
   type LlmsConfig,
   type McpToolDefinition,
   type MirrorOptions,
 } from '../core/index';
 
 export interface McpServerOptions extends MirrorOptions {
-  /** Server name advertised in MCP `initialize`. @default 'ai-mirror-mcp' */
+  /** Server name advertised in MCP `initialize`. @default 'refractmd-mcp' */
   name?: string;
   /** Server version advertised in MCP `initialize`. @default '0.1.0' */
   version?: string;
-  /** Optional pre-configured {@link AIMirror} instance. */
-  mirror?: AIMirror;
+  /** Optional pre-configured {@link RefractMD} instance. */
+  mirror?: RefractMD;
   /** Static `LlmsConfig` or async loader used by `search_llms_txt` and resources. */
   llms?: LlmsConfig | (() => LlmsConfig | Promise<LlmsConfig>);
   /** Optional discovered actions or manifest exposed as executable MCP tools. */
@@ -60,7 +60,7 @@ export interface JsonRpcResponse {
   };
 }
 
-export interface AIMirrorMcpServer {
+export interface RefractMDMcpServer {
   handleRequest(request: JsonRpcRequest): Promise<JsonRpcResponse | null>;
   listTools(): Promise<McpToolDefinition[]>;
 }
@@ -118,9 +118,9 @@ async function resolveLlms(options: McpServerOptions): Promise<LlmsConfig | unde
  * Create a zero-dependency JSON-RPC 2.0 Model Context Protocol (MCP) server
  * exposing `read_page`, `search_llms_txt`, and one tool per discovered form action.
  */
-export function createMcpServer(options: McpServerOptions = {}): AIMirrorMcpServer {
+export function createMcpServer(options: McpServerOptions = {}): RefractMDMcpServer {
   const mirror = options.mirror ?? createMirror(options);
-  const name = options.name ?? 'ai-mirror-mcp';
+  const name = options.name ?? 'refractmd-mcp';
   const version = options.version ?? '0.1.0';
   const fetcher =
     options.fetcher ??
@@ -384,7 +384,7 @@ export function createMcpServer(options: McpServerOptions = {}): AIMirrorMcpServ
  * Fastify, Next.js App Router, Hono, Cloudflare Workers, or Node HTTP servers.
  */
 export function createMcpHttpHandler(
-  server: AIMirrorMcpServer,
+  server: RefractMDMcpServer,
 ): (request: Request) => Promise<Response> {
   return async (request: Request): Promise<Response> => {
     if (request.method.toUpperCase() !== 'POST') {
@@ -410,10 +410,10 @@ export function createMcpHttpHandler(
 }
 
 /**
- * Attach an {@link AIMirrorMcpServer} to Node `process.stdin` / `process.stdout`
+ * Attach an {@link RefractMDMcpServer} to Node `process.stdin` / `process.stdout`
  * using newline-delimited JSON-RPC 2.0 (compatible with Claude Desktop and Cursor).
  */
-export function startMcpStdioServer(server: AIMirrorMcpServer): void {
+export function startMcpStdioServer(server: RefractMDMcpServer): void {
   let buffer = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', (chunk: string) => {

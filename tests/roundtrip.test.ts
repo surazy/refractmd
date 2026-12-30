@@ -1,11 +1,11 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { aiMirrorPlugin } from '../src/fastify/index';
+import { refractMdPlugin } from '../src/fastify/index';
 
 describe('agent action roundtrip', () => {
   it('allows an agent to discover POST /api/checkout from Markdown and submit it', async () => {
     const app = Fastify();
-    await app.register(aiMirrorPlugin, {
+    await app.register(refractMdPlugin, {
       siteUrl: 'http://localhost',
       transform: { includeFrontmatter: true },
     });

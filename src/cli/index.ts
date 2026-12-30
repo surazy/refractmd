@@ -32,16 +32,16 @@ export interface InspectSummary {
   markdown?: string;
 }
 
-const HELP_TEXT = `ai-mirror — Inspect, convert, crawl, and mirror HTML for AI agents
+const HELP_TEXT = `refractmd — Inspect, convert, crawl, and mirror HTML for AI agents
 
 Usage:
-  ai-mirror inspect <url-or-file> [options]   Preview Markdown twin, token savings, JSON-LD & actions
-  ai-mirror openapi <url-or-file> [options]   Emit OpenAPI 3.1 JSON for detected form actions
-  ai-mirror mcp <url-or-file> [options]       Emit MCP tool definitions JSON for detected form actions
-  ai-mirror webmcp <url-or-file> [options]    Emit W3C WebMCP descriptors (or --script for browser tag)
-  ai-mirror audit <url-or-file> [options]     Score a page 0-100 for AI-readiness & safety issues
-  ai-mirror build <dir> [options]             Generate .md twins, llms.txt, llms-full.txt & actions.json
-  ai-mirror crawl <url> [options]             Crawl a live site into .md files + manifests + robots.txt
+  refractmd inspect <url-or-file> [options]   Preview Markdown twin, token savings, JSON-LD & actions
+  refractmd openapi <url-or-file> [options]   Emit OpenAPI 3.1 JSON for detected form actions
+  refractmd mcp <url-or-file> [options]       Emit MCP tool definitions JSON for detected form actions
+  refractmd webmcp <url-or-file> [options]    Emit W3C WebMCP descriptors (or --script for browser tag)
+  refractmd audit <url-or-file> [options]     Score a page 0-100 for AI-readiness & safety issues
+  refractmd build <dir> [options]             Generate .md twins, llms.txt, llms-full.txt & actions.json
+  refractmd crawl <url> [options]             Crawl a live site into .md files + manifests + robots.txt
 
 Options:
   --json                 Output JSON summary (inspect / audit)
@@ -54,7 +54,7 @@ Options:
   --title <text>         Site title (build / crawl / openapi)
   --description <text>   Site description (build / crawl / openapi)
   --url <origin>         Canonical site origin (build / openapi)
-  --out <dir>            Output directory for crawl (default: ./ai-mirror-out)
+  --out <dir>            Output directory for crawl (default: ./refractmd-out)
   --max-pages <n>        Max pages to crawl (default: 25)
   --delay <ms>           Delay between crawl requests in ms (default: 0)
   --no-sitemap           Skip sitemap.xml seeding during crawl
@@ -66,7 +66,7 @@ async function loadInput(target: string): Promise<{ html: string; baseUrl?: stri
     const res = await fetch(target, {
       headers: {
         accept: 'text/html,application/xhtml+xml',
-        'user-agent': 'ai-mirror-cli/0.1',
+        'user-agent': 'refractmd-cli/0.1',
       },
     });
     if (!res.ok) {
@@ -220,7 +220,7 @@ export async function runCli(argv: string[]): Promise<number> {
       baseUrl: values['base-url'] ?? input.baseUrl,
     });
     const doc = actionsToOpenApi(result.actions ?? [], {
-      title: values.title ?? result.metadata.title ?? 'AI Mirror Actions API',
+      title: values.title ?? result.metadata.title ?? 'refractmd Actions API',
       description: values.description ?? result.metadata.description,
       serverUrl: values.url ?? values['base-url'] ?? input.baseUrl,
     });
@@ -334,7 +334,7 @@ const isDirectExecution =
   process.argv[1] !== undefined &&
   (process.argv[1].endsWith('cli/index.js') ||
     process.argv[1].endsWith('cli/index.cjs') ||
-    process.argv[1].endsWith('ai-mirror'));
+    process.argv[1].endsWith('refractmd'));
 
 if (isDirectExecution) {
   runCli(process.argv.slice(2))

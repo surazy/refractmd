@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildInspectSummary, runCli } from '../src/cli/index';
 
-describe('CLI (ai-mirror)', () => {
+describe('CLI (refractmd)', () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -15,7 +15,7 @@ describe('CLI (ai-mirror)', () => {
   });
 
   async function makeFixture(): Promise<{ dir: string; file: string }> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'ai-mirror-cli-'));
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'refractmd-cli-'));
     tempDirs.push(dir);
     const file = path.join(dir, 'index.html');
     await writeFile(

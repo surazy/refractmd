@@ -13,7 +13,7 @@ import {
   type TransformOptions,
 } from '../core/index';
 
-export interface ViteAIMirrorOptions {
+export interface ViteRefractMDOptions {
   /**
    * Site title placed at the top of generated `llms.txt`.
    * @default 'Documentation'
@@ -138,7 +138,7 @@ function extractFirstHeading(markdown: string): string | undefined {
  */
 export async function generateBuildMirror(
   outDir: string,
-  options: ViteAIMirrorOptions = {},
+  options: ViteRefractMDOptions = {},
 ): Promise<BuildMirrorReport> {
   const resolvedOutDir = path.resolve(outDir);
   const allHtmlFiles = await scanHtmlFiles(resolvedOutDir);
@@ -268,12 +268,12 @@ export async function generateBuildMirror(
  * generates parallel `.md` twins in `dist/`, and emits a valid `llms.txt`
  * (plus optional `llms-full.txt` and `actions.json`).
  */
-export function aiMirrorPlugin(options: ViteAIMirrorOptions = {}): Plugin {
+export function refractMdPlugin(options: ViteRefractMDOptions = {}): Plugin {
   let resolvedOutDir = options.outDir ?? 'dist';
   let rootDir = process.cwd();
 
   return {
-    name: 'ai-mirror',
+    name: 'refractmd',
     apply: 'build',
 
     configResolved(config: ResolvedConfig) {
@@ -296,7 +296,7 @@ export function aiMirrorPlugin(options: ViteAIMirrorOptions = {}): Plugin {
         const report = await generateBuildMirror(targetDir, options);
         if (!options.silent) {
           console.log(
-            `[ai-mirror] Generated ${report.pages.length} markdown twin(s), llms.txt${report.actionsJsonPath ? ', and actions.json' : ''} in ${report.outDir}`,
+            `[refractmd] Generated ${report.pages.length} markdown twin(s), llms.txt${report.actionsJsonPath ? ', and actions.json' : ''} in ${report.outDir}`,
           );
         }
       } catch (err) {

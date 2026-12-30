@@ -17,7 +17,7 @@ describe('transformer', () => {
           <div class="ad-container" data-ad-slot="123">Buy stuff now!</div>
           <main>
             <article>
-              <h1>Understanding AI Mirror</h1>
+              <h1>Understanding refractmd</h1>
               <p>Hello <strong>world</strong> and <em>agents</em>.</p>
               <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" /></svg>
               <iframe src="https://ads.example.com/frame"></iframe>
@@ -42,7 +42,7 @@ describe('transformer', () => {
 
     const md = result.markdown;
     expect(md).toContain('title: Clean Article Title');
-    expect(md).toContain('# Understanding AI Mirror');
+    expect(md).toContain('# Understanding refractmd');
     expect(md).toContain('Hello **world** and *agents*.');
     expect(md).toContain('123 Main St — should NOT be stripped!');
 
@@ -99,14 +99,14 @@ describe('transformer', () => {
     const html = `
       <table>
         <tr><td>Key</td><td>Value</td></tr>
-        <tr><td>Name</td><td>ai-mirror</td></tr>
+        <tr><td>Name</td><td>refractmd</td></tr>
       </table>
     `;
     const md = htmlToMarkdown(html);
     const lines = md.trim().split('\n');
     expect(lines[0]).toContain('Key');
     expect(lines[1]).toMatch(/^\| -+ \| -+ \|$/);
-    expect(lines[2]).toContain('ai-mirror');
+    expect(lines[2]).toContain('refractmd');
   });
 
   it('preserves fenced code blocks with language detection and backtick escaping', () => {

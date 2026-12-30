@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { HtmlSizeLimitError, parseHtml, transformHtml } from '../src/core/index';
-import { aiMirrorPlugin } from '../src/fastify/index';
+import { refractMdPlugin } from '../src/fastify/index';
 
 describe('security & edge-case hardening', () => {
   it('enforces maxHtmlBytes and throws HtmlSizeLimitError', () => {
@@ -11,7 +11,7 @@ describe('security & edge-case hardening', () => {
 
   it('gracefully skips oversized HTML inside Fastify without crashing', async () => {
     const app = Fastify();
-    await app.register(aiMirrorPlugin, {
+    await app.register(refractMdPlugin, {
       transform: { maxHtmlBytes: 50 },
     });
     const bigHtml = `<html><body><p>${'x'.repeat(200)}</p></body></html>`;
@@ -24,7 +24,7 @@ describe('security & edge-case hardening', () => {
     });
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('text/html');
-    expect(res.headers['x-ai-mirror']).toBe('skipped-too-large');
+    expect(res.headers['x-refractmd']).toBe('skipped-too-large');
     await app.close();
   });
 

@@ -7,7 +7,7 @@ import {
   deriveMarkdownUrl,
   HtmlSizeLimitError,
   matchesIfNoneMatch,
-  type AIMirror,
+  type RefractMD,
   type ExtendedMirrorOptions,
 } from '../core/index';
 
@@ -18,8 +18,8 @@ export interface SvelteKitHandleEvent {
 
 export type SvelteKitResolve = (event: SvelteKitHandleEvent) => Promise<Response> | Response;
 
-export interface SvelteKitAIMirrorOptions extends ExtendedMirrorOptions {
-  mirror?: AIMirror;
+export interface SvelteKitRefractMDOptions extends ExtendedMirrorOptions {
+  mirror?: RefractMD;
   markdownUrlStyle?: 'parallel' | 'clean';
   debugHeaders?: boolean;
 }
@@ -29,8 +29,8 @@ export interface SvelteKitAIMirrorOptions extends ExtendedMirrorOptions {
  * Serves cached Agentic Markdown twins (with weak ETag / `304 Not Modified`) to AI
  * clients and injects discovery `<link>` tags + `Vary: Accept` for browsers.
  */
-export function createSvelteKitAIMirror(
-  options: SvelteKitAIMirrorOptions = {},
+export function createSvelteKitRefractMD(
+  options: SvelteKitRefractMDOptions = {},
 ): (input: { event: SvelteKitHandleEvent; resolve: SvelteKitResolve }) => Promise<Response> {
   const mirror = options.mirror ?? createMirror(options);
   const debugHeaders = options.debugHeaders ?? true;
@@ -122,7 +122,7 @@ export function createSvelteKitAIMirror(
       if (err instanceof HtmlSizeLimitError) {
         const headers = new Headers(response.headers);
         headers.set('vary', appendVaryHeader(headers.get('vary'), 'Accept'));
-        if (debugHeaders) headers.set('x-ai-mirror', 'skipped-too-large');
+        if (debugHeaders) headers.set('x-refractmd', 'skipped-too-large');
         return new Response(method === 'HEAD' ? null : html, { status: 200, headers });
       }
       throw err;

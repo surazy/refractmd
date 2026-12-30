@@ -241,7 +241,7 @@ export function actionsToOpenApi(
   const doc: OpenApiDocument = {
     openapi: '3.1.0',
     info: {
-      title: options.title ?? 'AI Mirror Actions API',
+      title: options.title ?? 'refractmd Actions API',
       version: options.version ?? '1.0.0',
       ...(options.description ? { description: options.description } : {}),
     },

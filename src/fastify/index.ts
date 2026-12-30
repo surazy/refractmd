@@ -16,7 +16,7 @@ import {
   matchesIfNoneMatch,
   stripMarkdownExtension,
   type ActionsManifestConfig,
-  type AIMirror,
+  type RefractMD,
   type ExtendedMirrorOptions,
   type LlmsConfig,
   type RobotsTxtOptions,
@@ -34,14 +34,14 @@ export interface FastifyLlmsOptions {
   cacheControl?: string;
 }
 
-export interface FastifyAIMirrorOptions extends ExtendedMirrorOptions {
-  /** Existing {@link AIMirror} instance to reuse (optional). */
-  mirror?: AIMirror;
+export interface FastifyRefractMDOptions extends ExtendedMirrorOptions {
+  /** Existing {@link RefractMD} instance to reuse (optional). */
+  mirror?: RefractMD;
   /** Base origin URL used for resolving relative links when `request.hostname` is unavailable. */
   siteUrl?: string;
   /** Append `Vary: Accept` and inject `<link rel="alternate">` into normal HTML responses. @default true */
   injectHtmlHeaders?: boolean;
-  /** Include `X-AI-Mirror`, `X-Markdown-Tokens`, and `ETag` headers. @default true */
+  /** Include `X-RefractMD`, `X-Markdown-Tokens`, and `ETag` headers. @default true */
   debugHeaders?: boolean;
   /** Style used when deriving the `<link rel="alternate">` Markdown URL. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
@@ -56,7 +56,7 @@ export interface FastifyAIMirrorOptions extends ExtendedMirrorOptions {
   /** Optional configuration to automatically register an AI-aware `/robots.txt` route. */
   robots?: RobotsTxtOptions & { path?: string; cacheControl?: string };
   /**
-   * Expose telemetry stats JSON endpoint (e.g. `true` mounts `/_ai-mirror/stats`,
+   * Expose telemetry stats JSON endpoint (e.g. `true` mounts `/_refractmd/stats`,
    * or pass a custom path string).
    */
   statsEndpoint?: boolean | string;
@@ -137,9 +137,9 @@ function normalizeHeaderString(value: unknown): string | string[] | undefined {
  * twins (with LRU+SWR caching, weak `ETag` / `304`, telemetry, route rules, and
  * optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, `/robots.txt`, and stats routes).
  */
-const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async (
+const fastifyRefractMDPlugin: FastifyPluginAsync<FastifyRefractMDOptions> = async (
   fastify: FastifyInstance,
-  options: FastifyAIMirrorOptions = {},
+  options: FastifyRefractMDOptions = {},
 ) => {
   const stats: StatsCollector | undefined =
     options.stats ?? (options.statsEndpoint ? createStatsCollector() : undefined);
@@ -220,7 +220,7 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
     const statsPath =
       typeof options.statsEndpoint === 'string'
         ? options.statsEndpoint
-        : '/_ai-mirror/stats';
+        : '/_refractmd/stats';
     fastify.get(statsPath, async (_req, reply) => {
       return reply
         .code(200)
@@ -304,7 +304,7 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
       } catch (err) {
         if (err instanceof HtmlSizeLimitError) {
           if (debugHeaders) {
-            reply.header('x-ai-mirror', 'skipped-too-large');
+            reply.header('x-refractmd', 'skipped-too-large');
           }
           return payload;
         }
@@ -332,7 +332,7 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
       }
 
       if (debugHeaders) {
-        reply.header('x-ai-mirror', result.cacheStatus);
+        reply.header('x-refractmd', result.cacheStatus);
         reply.header('x-markdown-tokens', String(result.estimatedTokens));
         if (result.truncated) {
           reply.header('x-markdown-truncated', '1');
@@ -396,25 +396,25 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
   );
 };
 
-const pluginWithMeta = Object.assign(fastifyAIMirrorPlugin, {
+const pluginWithMeta = Object.assign(fastifyRefractMDPlugin, {
   [Symbol.for('skip-override')]: true,
-  [Symbol.for('fastify.display-name')]: 'ai-mirror',
+  [Symbol.for('fastify.display-name')]: 'refractmd',
   [Symbol.for('plugin-meta')]: {
     fastify: '>=4.0.0',
-    name: 'ai-mirror',
+    name: 'refractmd',
   },
 });
 
-export const aiMirrorPlugin = pluginWithMeta;
+export const refractMdPlugin = pluginWithMeta;
 
 /**
  * Helper for `Fastify({ rewriteUrl: createMarkdownRewriteUrl() })` that maps
  * Vercel-style `.md` extension URLs (e.g. `GET /pricing.md`) onto the underlying
- * HTML route while tagging the URL with `?__ai_mirror_md=1` or relying on
+ * HTML route while tagging the URL with `?__refractmd_md=1` or relying on
  * `Accept: text/markdown` detection.
  */
 export function createMarkdownRewriteUrl(options: { excludePrefixes?: string[] } = {}) {
-  const excluded = options.excludePrefixes ?? ['/api/', '/_ai-mirror/'];
+  const excluded = options.excludePrefixes ?? ['/api/', '/_refractmd/'];
   return (req: { url?: string; headers?: Record<string, string | string[] | undefined> }): string => {
     const raw = req.url ?? '/';
     const qIdx = raw.indexOf('?');

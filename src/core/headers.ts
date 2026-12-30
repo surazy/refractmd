@@ -342,7 +342,7 @@ export function buildMarkdownResponseHeaders(
     headers.set('x-markdown-tokens', String(meta.estimatedTokens));
   }
   if (meta?.cacheStatus) {
-    headers.set('x-ai-mirror', meta.cacheStatus);
+    headers.set('x-refractmd', meta.cacheStatus);
   }
   if (meta?.truncated) {
     headers.set('x-markdown-truncated', '1');

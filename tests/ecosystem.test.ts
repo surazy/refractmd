@@ -1,15 +1,15 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { aiMirrorAstro } from '../src/astro/index';
-import { aiMirrorPlugin } from '../src/fastify/index';
+import { refractMdAstro } from '../src/astro/index';
+import { refractMdPlugin } from '../src/fastify/index';
 import { createMcpHttpHandler, createMcpServer } from '../src/mcp/index';
 import {
   createNitroActionsHandler,
   createNitroLlmsFullHandler,
   createNitroLlmsHandler,
-  createNuxtAIMirror,
+  createNuxtRefractMD,
 } from '../src/nuxt/index';
-import { createSvelteKitAIMirror } from '../src/sveltekit/index';
+import { createSvelteKitRefractMD } from '../src/sveltekit/index';
 import { crawlSite } from '../src/cli/crawl';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -91,9 +91,9 @@ describe('MCP server, crawler, ETag/304, stats, and Astro/SvelteKit/Nuxt adapter
     expect(JSON.stringify(execRes?.result)).toContain('confirmed');
   });
 
-  it('serves weak ETag, 304 Not Modified, /robots.txt, and /_ai-mirror/stats in Fastify', async () => {
+  it('serves weak ETag, 304 Not Modified, /robots.txt, and /_refractmd/stats in Fastify', async () => {
     const app = Fastify();
-    await app.register(aiMirrorPlugin, {
+    await app.register(refractMdPlugin, {
       siteUrl: 'https://acme.dev',
       robots: { siteUrl: 'https://acme.dev', allowAiBots: ['GPTBot'] },
       statsEndpoint: true,
@@ -124,7 +124,7 @@ describe('MCP server, crawler, ETag/304, stats, and Astro/SvelteKit/Nuxt adapter
     expect(robots.statusCode).toBe(200);
     expect(robots.body).toContain('User-agent: GPTBot');
 
-    const stats = await app.inject({ method: 'GET', url: '/_ai-mirror/stats' });
+    const stats = await app.inject({ method: 'GET', url: '/_refractmd/stats' });
     expect(stats.statusCode).toBe(200);
     expect(stats.json().notModifiedResponses).toBe(1);
     expect(stats.json().mirroredRequests).toBe(2);
@@ -133,7 +133,7 @@ describe('MCP server, crawler, ETag/304, stats, and Astro/SvelteKit/Nuxt adapter
   });
 
   it('crawls a site into .md twins, llms.txt, actions.json, openapi.json, and robots.txt', async () => {
-    const outDir = await mkdtemp(path.join(os.tmpdir(), 'ai-mirror-crawl-'));
+    const outDir = await mkdtemp(path.join(os.tmpdir(), 'refractmd-crawl-'));
     try {
       const pages: Record<string, { contentType: string; body: string }> = {
         'https://demo.local/sitemap.xml': {
@@ -173,12 +173,12 @@ describe('MCP server, crawler, ETag/304, stats, and Astro/SvelteKit/Nuxt adapter
 
   it('supports Astro, SvelteKit, and Nuxt/Nitro adapters', async () => {
     // Astro integration shape
-    const astro = aiMirrorAstro({ silent: true });
-    expect(astro.name).toBe('ai-mirror');
+    const astro = refractMdAstro({ silent: true });
+    expect(astro.name).toBe('refractmd');
     expect(typeof astro.hooks['astro:build:done']).toBe('function');
 
     // SvelteKit handle hook + 304
-    const skHandle = createSvelteKitAIMirror();
+    const skHandle = createSvelteKitRefractMD();
     const skRes = await skHandle({
       event: {
         request: new Request('https://sk.dev/hello', { headers: { accept: 'text/markdown' } }),
@@ -210,7 +210,7 @@ describe('MCP server, crawler, ETag/304, stats, and Astro/SvelteKit/Nuxt adapter
     expect(sk304.status).toBe(304);
 
     // Nuxt/Nitro render:response + route handlers
-    const nuxtHook = createNuxtAIMirror();
+    const nuxtHook = createNuxtRefractMD();
     const nitroResp = {
       body: '<html><body><main><h1>Nuxt Page</h1></main></body></html>',
       headers: { 'content-type': 'text/html; charset=utf-8' } as Record<string, string | string[] | undefined>,

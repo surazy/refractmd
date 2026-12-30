@@ -1,11 +1,11 @@
 # Changelog
 
-All notable changes to `ai-mirror` are documented in this file.
+All notable changes to `refractmd` are documented in this file.
 
 ## [0.1.0] - 2026-12-30
 
 ### Added
-- **Core (`ai-mirror/core`)**:
+- **Core (`refractmd/core`)**:
   - AI client detector supporting `Accept: text/markdown` quality values (`q`) and 30+ AI User-Agents.
   - Zero-dependency HTML5-aware tokenizer and mini-DOM with `maxDepth` nesting guard and `maxHtmlBytes` (`HtmlSizeLimitError`) safeguard.
   - Aggressive noise reduction and clean Markdown conversion (aligned tables, fenced code blocks, nested/task lists, blockquotes, entities, relative URLs).
@@ -15,12 +15,12 @@ All notable changes to `ai-mirror` are documented in this file.
   - `Vary: Accept`, RFC 8288 `Link`, and idempotent `<head>` `<link rel="alternate" type="text/markdown">` + `<link rel="describedby" type="text/plain" href="/llms.txt">` injection.
   - Spec-compliant `/llms.txt` and `/llms-full.txt` generators with optional capability hints (`contentType`, `authRequired`, `actionsCount`, `estimatedTokens`).
 - **Adapters**:
-  - `ai-mirror/fastify` (`onSend` hook, optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, consistent `<head>` `/llms.txt` link injection, graceful `HtmlSizeLimitError` fallback).
-  - `ai-mirror/express` (Express/Connect middleware with built-in `/llms.txt`, `/llms-full.txt`, and `/actions.json`).
-  - `ai-mirror/hono` (Edge-native middleware + route helpers).
-  - `ai-mirror/cloudflare` (Edge-native Workers `fetch` wrapper).
-  - `ai-mirror/next` (Edge/Node middleware helper, response transformer, `/llms.txt` & `/llms-full.txt` handlers).
-  - `ai-mirror/vite` (`closeBundle` plugin emitting parallel `.md` files, enriched `llms.txt`, `llms-full.txt`, and `actions.json`).
-- **CLI (`npx ai-mirror`)**: `inspect`, `openapi`, `mcp`, and `build` commands.
+  - `refractmd/fastify` (`onSend` hook, optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, consistent `<head>` `/llms.txt` link injection, graceful `HtmlSizeLimitError` fallback).
+  - `refractmd/express` (Express/Connect middleware with built-in `/llms.txt`, `/llms-full.txt`, and `/actions.json`).
+  - `refractmd/hono` (Edge-native middleware + route helpers).
+  - `refractmd/cloudflare` (Edge-native Workers `fetch` wrapper).
+  - `refractmd/next` (Edge/Node middleware helper, response transformer, `/llms.txt` & `/llms-full.txt` handlers).
+  - `refractmd/vite` (`closeBundle` plugin emitting parallel `.md` files, enriched `llms.txt`, `llms-full.txt`, and `actions.json`).
+- **CLI (`npx refractmd`)**: `inspect`, `openapi`, `mcp`, and `build` commands.
 - **Benchmark**: `npm run bench` latency and token-compression suite.
 - **CI & Docs**: GitHub Actions workflow, MIT license, README, and runnable Fastify demo.

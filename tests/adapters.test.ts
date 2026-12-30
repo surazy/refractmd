@@ -2,10 +2,10 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { createCloudflareWorker } from '../src/cloudflare/index';
-import { createExpressAIMirror } from '../src/express/index';
+import { createExpressRefractMD } from '../src/express/index';
 import {
   createActionsJsonRoute,
-  createHonoAIMirror,
+  createHonoRefractMD,
   createLlmsFullRoute,
   createLlmsRoute,
 } from '../src/hono/index';
@@ -22,7 +22,7 @@ const SAMPLE_HTML = `<!doctype html>
 
 describe('Express, Hono, and Cloudflare Workers adapters', () => {
   it('intercepts HTML responses in Express middleware and serves llms/actions routes', async () => {
-    const middleware = createExpressAIMirror({
+    const middleware = createExpressRefractMD({
       llms: {
         config: {
           title: 'Express Demo',
@@ -66,11 +66,11 @@ describe('Express, Hono, and Cloudflare Workers adapters', () => {
 
       const mdRes = await fetch(`${base}/`, { headers: { accept: 'text/markdown' } });
       expect(mdRes.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-      expect(mdRes.headers.get('x-ai-mirror')).toBe('miss');
+      expect(mdRes.headers.get('x-refractmd')).toBe('miss');
       expect(await mdRes.text()).toContain('# Hello Adapter');
 
       const cachedRes = await fetch(`${base}/`, { headers: { 'user-agent': 'GPTBot/1.0' } });
-      expect(cachedRes.headers.get('x-ai-mirror')).toBe('hit');
+      expect(cachedRes.headers.get('x-refractmd')).toBe('hit');
 
       const llmsRes = await fetch(`${base}/llms.txt`);
       expect(await llmsRes.text()).toContain('# Express Demo');
@@ -86,7 +86,7 @@ describe('Express, Hono, and Cloudflare Workers adapters', () => {
   });
 
   it('transforms responses via Hono middleware and route helpers', async () => {
-    const mw = createHonoAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } });
+    const mw = createHonoRefractMD({ headers: { llmsTxtUrl: '/llms.txt' } });
 
     const ctx = {
       req: {
@@ -140,7 +140,7 @@ describe('Express, Hono, and Cloudflare Workers adapters', () => {
       }),
     );
     expect(botRes.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-    expect(botRes.headers.get('x-ai-mirror')).toBe('miss');
+    expect(botRes.headers.get('x-refractmd')).toBe('miss');
     expect(await botRes.text()).toContain('# Hello Adapter');
 
     const browserRes = await worker.fetch(

@@ -1,4 +1,4 @@
-import { createLlmsFullHandler } from 'ai-mirror/next';
+import { createLlmsFullHandler } from 'refractmd/next';
 
 /**
  * Place at `app/llms-full.txt/route.ts`.
@@ -11,7 +11,7 @@ export const GET = createLlmsFullHandler(async () => ({
       title: 'Getting Started',
       url: 'https://example.com/docs/getting-started.md',
       section: 'Docs',
-      content: '# Getting Started\n\nRun `npm install ai-mirror`.',
+      content: '# Getting Started\n\nRun `npm install refractmd`.',
     },
     {
       title: 'Architecture Notes',

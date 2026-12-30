@@ -1,8 +1,8 @@
-import { transformResponseToMarkdown } from 'ai-mirror/next';
+import { transformResponseToMarkdown } from 'refractmd/next';
 
 /**
- * Place at `app/api/ai-mirror/route.ts`.
- * Internal target for `createAIMirrorMiddleware({ rewritePath: '/api/ai-mirror' })`.
+ * Place at `app/api/refractmd/route.ts`.
+ * Internal target for `createRefractMDMiddleware({ rewritePath: '/api/refractmd' })`.
  */
 export async function GET(request: Request): Promise<Response> {
   const incomingUrl = new URL(request.url);

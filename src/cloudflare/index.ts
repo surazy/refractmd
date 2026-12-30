@@ -10,17 +10,17 @@ import {
   HtmlSizeLimitError,
   stripMarkdownExtension,
   type ActionsManifestConfig,
-  type AIMirror,
+  type RefractMD,
   type LlmsConfig,
   type MirrorOptions,
 } from '../core/index';
 
-export interface CloudflareAIMirrorOptions extends MirrorOptions {
-  /** Existing {@link AIMirror} instance to reuse (optional). */
-  mirror?: AIMirror;
+export interface CloudflareRefractMDOptions extends MirrorOptions {
+  /** Existing {@link RefractMD} instance to reuse (optional). */
+  mirror?: RefractMD;
   /** Style used when deriving `<link rel="alternate">` URLs. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
-  /** Emit `X-AI-Mirror` and `X-Markdown-Tokens` headers. @default true */
+  /** Emit `X-RefractMD` and `X-Markdown-Tokens` headers. @default true */
   debugHeaders?: boolean;
   /** Optional `/llms.txt` and `/llms-full.txt` routes handled directly by the Worker. */
   llms?: {
@@ -49,7 +49,7 @@ export type WorkerFetchHandler<Env = unknown, Ctx = unknown> = (
  */
 export function createCloudflareWorker<Env = unknown, Ctx = unknown>(
   upstream: WorkerFetchHandler<Env, Ctx>,
-  options: CloudflareAIMirrorOptions = {},
+  options: CloudflareRefractMDOptions = {},
 ): { fetch: (request: Request, env?: Env, ctx?: Ctx) => Promise<Response> } {
   const mirror = options.mirror ?? createMirror(options);
   const debugHeaders = options.debugHeaders ?? true;
@@ -180,7 +180,7 @@ export function createCloudflareWorker<Env = unknown, Ctx = unknown>(
         if (err instanceof HtmlSizeLimitError) {
           const headers = new Headers(response.headers);
           headers.set('vary', appendVaryHeader(headers.get('vary'), 'Accept'));
-          if (debugHeaders) headers.set('x-ai-mirror', 'skipped-too-large');
+          if (debugHeaders) headers.set('x-refractmd', 'skipped-too-large');
           return new Response(method === 'HEAD' ? null : html, {
             status: 200,
             headers,

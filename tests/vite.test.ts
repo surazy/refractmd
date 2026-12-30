@@ -2,9 +2,9 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { aiMirrorPlugin, generateBuildMirror } from '../src/vite/index';
+import { refractMdPlugin, generateBuildMirror } from '../src/vite/index';
 
-describe('ai-mirror/vite', () => {
+describe('refractmd/vite', () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -17,7 +17,7 @@ describe('ai-mirror/vite', () => {
   });
 
   async function createFixtureDist(): Promise<string> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'ai-mirror-vite-'));
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'refractmd-vite-'));
     tempDirs.push(dir);
 
     await mkdir(path.join(dir, 'docs'), { recursive: true });
@@ -81,9 +81,9 @@ describe('ai-mirror/vite', () => {
     expect(llmsFull).toContain('# User Guide');
   });
 
-  it('executes closeBundle hook cleanly via aiMirrorPlugin', async () => {
+  it('executes closeBundle hook cleanly via refractMdPlugin', async () => {
     const dist = await createFixtureDist();
-    const plugin = aiMirrorPlugin({
+    const plugin = refractMdPlugin({
       siteTitle: 'Plugin Hook Test',
       outDir: dist,
       silent: true,

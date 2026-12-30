@@ -11,7 +11,7 @@ import {
   HtmlSizeLimitError,
   matchesIfNoneMatch,
   type ActionsManifestConfig,
-  type AIMirror,
+  type RefractMD,
   type ExtendedMirrorOptions,
   type LlmsConfig,
 } from '../core/index';
@@ -30,8 +30,8 @@ export interface NitroEventLike {
   setStatus?: (code: number) => void;
 }
 
-export interface NuxtAIMirrorOptions extends ExtendedMirrorOptions {
-  mirror?: AIMirror;
+export interface NuxtRefractMDOptions extends ExtendedMirrorOptions {
+  mirror?: RefractMD;
   markdownUrlStyle?: 'parallel' | 'clean';
   debugHeaders?: boolean;
 }
@@ -56,8 +56,8 @@ function getHeader(headers: NitroEventLike['headers'], name: string): string | u
  * Transforms HTML responses into Agentic Markdown twins (with weak ETag / `304`)
  * when an AI client or `Accept: text/markdown` is detected.
  */
-export function createNuxtAIMirror(
-  options: NuxtAIMirrorOptions = {},
+export function createNuxtRefractMD(
+  options: NuxtRefractMDOptions = {},
 ): (response: NitroResponseContext, event: NitroEventLike) => Promise<void> {
   const mirror = options.mirror ?? createMirror(options);
   const debugHeaders = options.debugHeaders ?? true;
@@ -113,7 +113,7 @@ export function createNuxtAIMirror(
         );
       }
       if (debugHeaders) {
-        applyHeader('x-ai-mirror', result.cacheStatus);
+        applyHeader('x-refractmd', result.cacheStatus);
         applyHeader('x-markdown-tokens', String(result.estimatedTokens));
         if (result.truncated) applyHeader('x-markdown-truncated', '1');
       }
@@ -128,7 +128,7 @@ export function createNuxtAIMirror(
       response.body = method === 'HEAD' ? '' : result.markdown;
     } catch (err) {
       if (err instanceof HtmlSizeLimitError) {
-        if (debugHeaders) applyHeader('x-ai-mirror', 'skipped-too-large');
+        if (debugHeaders) applyHeader('x-refractmd', 'skipped-too-large');
         return;
       }
       throw err;

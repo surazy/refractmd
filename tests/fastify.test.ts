@@ -1,8 +1,8 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { aiMirrorPlugin } from '../src/fastify/index';
+import { refractMdPlugin } from '../src/fastify/index';
 
-describe('ai-mirror/fastify', () => {
+describe('refractmd/fastify', () => {
   const sampleHtml = `
     <!doctype html>
     <html>
@@ -11,7 +11,7 @@ describe('ai-mirror/fastify', () => {
         <nav><a href="/">Home</a></nav>
         <main>
           <h1>Hello Fastify</h1>
-          <p>Welcome to <strong>ai-mirror</strong>.</p>
+          <p>Welcome to <strong>refractmd</strong>.</p>
         </main>
         <script>console.log("track")</script>
         <footer>Footer text</footer>
@@ -21,7 +21,7 @@ describe('ai-mirror/fastify', () => {
 
   it('serves injected HTML to normal browsers and Markdown to AI clients with caching', async () => {
     const app = Fastify();
-    await app.register(aiMirrorPlugin, {
+    await app.register(refractMdPlugin, {
       siteUrl: 'https://example.com',
       llms: {
         config: {
@@ -77,10 +77,10 @@ describe('ai-mirror/fastify', () => {
     expect(mdRes1.statusCode).toBe(200);
     expect(mdRes1.headers['content-type']).toBe('text/markdown; charset=utf-8');
     expect(mdRes1.headers.vary).toContain('Accept');
-    expect(mdRes1.headers['x-ai-mirror']).toBe('miss');
+    expect(mdRes1.headers['x-refractmd']).toBe('miss');
     expect(Number(mdRes1.headers['x-markdown-tokens'])).toBeGreaterThan(0);
     expect(mdRes1.body).toContain('# Hello Fastify');
-    expect(mdRes1.body).toContain('Welcome to **ai-mirror**.');
+    expect(mdRes1.body).toContain('Welcome to **refractmd**.');
     expect(mdRes1.body).not.toContain('Footer text');
     expect(mdRes1.body).not.toContain('console.log');
 
@@ -91,7 +91,7 @@ describe('ai-mirror/fastify', () => {
       headers: { 'user-agent': 'GPTBot/1.2' },
     });
     expect(mdRes2.statusCode).toBe(200);
-    expect(mdRes2.headers['x-ai-mirror']).toBe('hit');
+    expect(mdRes2.headers['x-refractmd']).toBe('hit');
     expect(mdRes2.body).toBe(mdRes1.body);
 
     // 4. Buffer payload works seamlessly
@@ -130,7 +130,7 @@ describe('ai-mirror/fastify', () => {
 
   it('does not transform non-200 HTML responses', async () => {
     const app = Fastify();
-    await app.register(aiMirrorPlugin);
+    await app.register(refractMdPlugin);
     app.get('/missing', async (_req, reply) => {
       return reply
         .code(404)

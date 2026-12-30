@@ -17,7 +17,7 @@ import {
 } from '../core/index';
 
 export interface CrawlOptions {
-  /** Output directory where `.md` twins and manifests are written. @default './ai-mirror-out' */
+  /** Output directory where `.md` twins and manifests are written. @default './refractmd-out' */
   outDir?: string;
   /** Maximum number of HTML pages to crawl. @default 25 */
   maxPages?: number;
@@ -64,7 +64,7 @@ function defaultFetcher(url: string) {
   return fetch(url, {
     headers: {
       accept: 'text/html,application/xhtml+xml,application/xml;q=0.8',
-      'user-agent': 'ai-mirror-crawler/0.1',
+      'user-agent': 'refractmd-crawler/0.1',
     },
   }).then(async (res) => ({
     ok: res.ok,
@@ -85,7 +85,7 @@ export async function crawlSite(
 ): Promise<CrawlReport> {
   const start = new URL(startUrl);
   const origin = start.origin;
-  const outDir = path.resolve(options.outDir ?? './ai-mirror-out');
+  const outDir = path.resolve(options.outDir ?? './refractmd-out');
   const maxPages = Math.max(1, options.maxPages ?? 25);
   const delayMs = Math.max(0, options.delayMs ?? 0);
   const fetcher = options.fetcher ?? defaultFetcher;

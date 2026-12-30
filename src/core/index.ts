@@ -115,7 +115,7 @@ export {
 } from './llms';
 export {
   createMirror,
-  type AIMirror,
+  type RefractMD,
   type ExtendedMirrorOptions,
   type MirrorConvertResult,
   type WarmResult,

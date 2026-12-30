@@ -1,35 +1,35 @@
-# ai-mirror
+# refractmd
 
 Lightweight, **zero-runtime-dependency** TypeScript library that serves AI-friendly **Agentic Markdown** twins of websites via content negotiation (`Accept: text/markdown` and known AI User-Agents) and generates `/llms.txt`, `/llms-full.txt`, `/actions.json`, **OpenAPI 3.1**, and **MCP tool definitions**.
 
 - Pure TypeScript, dual **ESM + CJS** build via `tsup`
 - Zero runtime dependencies (no JSDOM, no Puppeteer, no `domino`)
 - Edge-runtime compatible (`core`, `next`, `hono`, `cloudflare` contain zero `node:*` imports)
-- Built-in CLI (`npx ai-mirror`) for inspecting pages, exporting OpenAPI/MCP, and building static mirrors
+- Built-in CLI (`npx refractmd`) for inspecting pages, exporting OpenAPI/MCP, and building static mirrors
 - Security safeguards: `maxHtmlBytes` (default 5 MiB), `maxDepth` (default 256), JSON-LD prototype stripping & `</script>` escaping
 - Full offline HTML documentation: [`docs/index.html`](./docs/index.html)
 
 ## Installation
 
 ```bash
-npm install ai-mirror
+npm install refractmd
 ```
 
 ## Subpath Exports
 
 | Import Path | Runtime | Purpose |
 | --- | --- | --- |
-| `ai-mirror` / `ai-mirror/core` | Node & Edge | Detector (`verifyBot`), HTML→Agentic Markdown transformer (`maxTokens`, `semanticHash`), RAG chunker (`chunkMarkdown`), OpenAPI/MCP/`actions.json` bridge, `robots.txt` & `sitemap.xml`, LRU+SWR cache, `ETag`/`304`, telemetry stats, per-route rules & `warm()` |
-| `ai-mirror/mcp` | Node & Edge | Zero-dep JSON-RPC 2.0 MCP server (`stdio` + Streamable HTTP) exposing `read_page`, `search_llms_txt`, and discovered form actions |
-| `ai-mirror/fastify` | Node | Fastify `onSend` plugin + `ETag`/`304` + optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, `/robots.txt`, and `/_ai-mirror/stats` |
-| `ai-mirror/express` | Node | Express/Connect middleware + optional `/llms.txt`, `/llms-full.txt`, `/actions.json` |
-| `ai-mirror/hono` | Edge & Node | Hono middleware + route helpers |
-| `ai-mirror/cloudflare` | Edge | Cloudflare Workers `fetch` wrapper with caching + optional discovery routes |
-| `ai-mirror/next` | Edge & Node | Next.js `middleware.ts` helper, `Response` transformer, App Router `GET` handlers |
-| `ai-mirror/vite` | Node (build) | Vite/Rollup `closeBundle` plugin emitting `.md` twins, enriched `llms.txt`, `llms-full.txt`, and `actions.json` |
-| `ai-mirror/astro` | Node (build) | Astro integration hooking `astro:build:done` |
-| `ai-mirror/sveltekit` | Edge & Node | SvelteKit `handle` hook with `ETag`/`304` and telemetry |
-| `ai-mirror/nuxt` | Edge & Node | Nuxt 3 / Nitro `render:response` hook + route handlers |
+| `refractmd` / `refractmd/core` | Node & Edge | Detector (`verifyBot`), HTML→Agentic Markdown transformer (`maxTokens`, `semanticHash`), RAG chunker (`chunkMarkdown`), OpenAPI/MCP/`actions.json` bridge, `robots.txt` & `sitemap.xml`, LRU+SWR cache, `ETag`/`304`, telemetry stats, per-route rules & `warm()` |
+| `refractmd/mcp` | Node & Edge | Zero-dep JSON-RPC 2.0 MCP server (`stdio` + Streamable HTTP) exposing `read_page`, `search_llms_txt`, and discovered form actions |
+| `refractmd/fastify` | Node | Fastify `onSend` plugin + `ETag`/`304` + optional `/llms.txt`, `/llms-full.txt`, `/actions.json`, `/robots.txt`, and `/_refractmd/stats` |
+| `refractmd/express` | Node | Express/Connect middleware + optional `/llms.txt`, `/llms-full.txt`, `/actions.json` |
+| `refractmd/hono` | Edge & Node | Hono middleware + route helpers |
+| `refractmd/cloudflare` | Edge | Cloudflare Workers `fetch` wrapper with caching + optional discovery routes |
+| `refractmd/next` | Edge & Node | Next.js `middleware.ts` helper, `Response` transformer, App Router `GET` handlers |
+| `refractmd/vite` | Node (build) | Vite/Rollup `closeBundle` plugin emitting `.md` twins, enriched `llms.txt`, `llms-full.txt`, and `actions.json` |
+| `refractmd/astro` | Node (build) | Astro integration hooking `astro:build:done` |
+| `refractmd/sveltekit` | Edge & Node | SvelteKit `handle` hook with `ETag`/`304` and telemetry |
+| `refractmd/nuxt` | Edge & Node | Nuxt 3 / Nitro `render:response` hook + route handlers |
 
 ## Agentic Markdown Features
 
@@ -67,7 +67,7 @@ import {
   createStatsCollector,
   generateLlmsFromSitemap,
   generateRobotsTxt,
-} from 'ai-mirror/core';
+} from 'refractmd/core';
 
 const stats = createStatsCollector();
 const mirror = createMirror({
@@ -87,10 +87,10 @@ const llmsCfg = generateLlmsFromSitemap(sitemapXml, { title: 'My Site' });
 await mirror.warm(['https://example.com/', 'https://example.com/docs']);
 ```
 
-## Live MCP Server (`ai-mirror/mcp`)
+## Live MCP Server (`refractmd/mcp`)
 
 ```ts
-import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'ai-mirror/mcp';
+import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'refractmd/mcp';
 
 const server = createMcpServer({
   name: 'acme-docs-mcp',
@@ -114,7 +114,7 @@ import {
   actionsToOpenApi,
   generateActionsManifest,
   transformHtml,
-} from 'ai-mirror/core';
+} from 'refractmd/core';
 
 const result = transformHtml(html, { baseUrl: 'https://example.com/pricing' });
 const openapi = actionsToOpenApi(result.actions ?? [], { serverUrl: 'https://example.com' });
@@ -126,27 +126,27 @@ const manifest = generateActionsManifest({
 });
 ```
 
-## CLI (`npx ai-mirror`)
+## CLI (`npx refractmd`)
 
 ```bash
 # Preview token savings, semanticHash, metadata, JSON-LD count, and actions
-npx ai-mirror inspect https://example.com/pricing --markdown --max-tokens 400
-npx ai-mirror inspect ./dist/index.html --json
+npx refractmd inspect https://example.com/pricing --markdown --max-tokens 400
+npx refractmd inspect ./dist/index.html --json
 
 # Export detected actions as OpenAPI 3.1, MCP, or W3C WebMCP
-npx ai-mirror openapi ./dist/pricing.html
-npx ai-mirror mcp ./dist/pricing.html
-npx ai-mirror webmcp ./dist/pricing.html --script
+npx refractmd openapi ./dist/pricing.html
+npx refractmd mcp ./dist/pricing.html
+npx refractmd webmcp ./dist/pricing.html --script
 
 # Score a page 0-100 for AI-readiness & safety issues
-npx ai-mirror audit https://example.com/pricing
-npx ai-mirror audit ./dist/index.html --json
+npx refractmd audit https://example.com/pricing
+npx refractmd audit ./dist/index.html --json
 
 # Mirror a static build folder (emits .md twins, llms.txt, llms-full.txt, actions.json)
-npx ai-mirror build ./dist --title "My Docs" --url https://example.com
+npx refractmd build ./dist --title "My Docs" --url https://example.com
 
 # Crawl a live origin (seeds from sitemap.xml, emits .md + llms + actions + openapi + robots.txt)
-npx ai-mirror crawl https://example.com --out ./mirror --max-pages 50 --delay 150
+npx refractmd crawl https://example.com --out ./mirror --max-pages 50 --delay 150
 ```
 
 ## Standards, Author Directives & Safety
@@ -164,14 +164,14 @@ npx ai-mirror crawl https://example.com --out ./mirror --max-pages 50 --delay 15
 
 ## Framework Quick Starts
 
-### Fastify (`ai-mirror/fastify`)
+### Fastify (`refractmd/fastify`)
 
 ```ts
 import Fastify from 'fastify';
-import { aiMirrorPlugin } from 'ai-mirror/fastify';
+import { refractMdPlugin } from 'refractmd/fastify';
 
 const app = Fastify();
-await app.register(aiMirrorPlugin, {
+await app.register(refractMdPlugin, {
   siteUrl: 'https://example.com',
   transform: { includeFrontmatter: true },
   llms: { config: { title: 'My Site', pages: [] } },
@@ -179,32 +179,32 @@ await app.register(aiMirrorPlugin, {
 });
 ```
 
-### Express (`ai-mirror/express`)
+### Express (`refractmd/express`)
 
 ```ts
 import express from 'express';
-import { createExpressAIMirror } from 'ai-mirror/express';
+import { createExpressRefractMD } from 'refractmd/express';
 
 const app = express();
-app.use(createExpressAIMirror({ siteUrl: 'https://example.com' }));
+app.use(createExpressRefractMD({ siteUrl: 'https://example.com' }));
 ```
 
-### Hono (`ai-mirror/hono`)
+### Hono (`refractmd/hono`)
 
 ```ts
 import { Hono } from 'hono';
-import { createActionsJsonRoute, createHonoAIMirror, createLlmsRoute } from 'ai-mirror/hono';
+import { createActionsJsonRoute, createHonoRefractMD, createLlmsRoute } from 'refractmd/hono';
 
 const app = new Hono();
-app.use('*', createHonoAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } }));
+app.use('*', createHonoRefractMD({ headers: { llmsTxtUrl: '/llms.txt' } }));
 app.get('/llms.txt', createLlmsRoute({ title: 'My Site', pages: [] }));
 app.get('/actions.json', createActionsJsonRoute({ title: 'My Actions', pages: [] }));
 ```
 
-### Cloudflare Workers (`ai-mirror/cloudflare`)
+### Cloudflare Workers (`refractmd/cloudflare`)
 
 ```ts
-import { createCloudflareWorker } from 'ai-mirror/cloudflare';
+import { createCloudflareWorker } from 'refractmd/cloudflare';
 
 export default createCloudflareWorker((request) => fetch(request), {
   llms: { config: { title: 'My Worker', pages: [] } },
@@ -212,19 +212,19 @@ export default createCloudflareWorker((request) => fetch(request), {
 });
 ```
 
-### Next.js (`ai-mirror/next`)
+### Next.js (`refractmd/next`)
 
 See [`examples/next/`](./examples/next/) for Edge middleware, internal transform route, `/llms.txt`, and `/llms-full.txt`.
 
-### Vite (`ai-mirror/vite`)
+### Vite (`refractmd/vite`)
 
 ```ts
 import { defineConfig } from 'vite';
-import { aiMirrorPlugin } from 'ai-mirror/vite';
+import { refractMdPlugin } from 'refractmd/vite';
 
 export default defineConfig({
   plugins: [
-    aiMirrorPlugin({
+    refractMdPlugin({
       siteTitle: 'My Vite Docs',
       siteDescription: 'Static documentation mirrored to Agentic Markdown.',
       siteUrl: 'https://example.com',

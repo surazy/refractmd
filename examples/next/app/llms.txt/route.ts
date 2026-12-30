@@ -1,4 +1,4 @@
-import { createLlmsHandler } from 'ai-mirror/next';
+import { createLlmsHandler } from 'refractmd/next';
 
 /**
  * Place at `app/llms.txt/route.ts`.

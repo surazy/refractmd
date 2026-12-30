@@ -15,7 +15,7 @@ import {
   stripMarkdownExtension,
   transformHtml,
 } from '../src/core/index';
-import { aiMirrorPlugin, createMarkdownRewriteUrl } from '../src/fastify/index';
+import { refractMdPlugin, createMarkdownRewriteUrl } from '../src/fastify/index';
 
 describe('standards & differentiators (Content-Signal, .md routing, WebMCP, directives, safety, audit)', () => {
   it('formats and emits Cloudflare Content-Signal headers on Markdown responses & robots.txt', async () => {
@@ -31,7 +31,7 @@ describe('standards & differentiators (Content-Signal, .md routing, WebMCP, dire
     expect(robots).toContain('Content-Signal: ai-train=no, search=yes, ai-input=yes');
 
     const app = Fastify();
-    await app.register(aiMirrorPlugin, {
+    await app.register(refractMdPlugin, {
       headers: {
         contentSignal: { aiTrain: false, search: true, aiInput: true },
       },
@@ -60,7 +60,7 @@ describe('standards & differentiators (Content-Signal, .md routing, WebMCP, dire
 
     // Fastify rewriteUrl integration
     const app = Fastify({ rewriteUrl: createMarkdownRewriteUrl() });
-    await app.register(aiMirrorPlugin);
+    await app.register(refractMdPlugin);
     app.get('/pricing', async (_req, reply) =>
       reply.type('text/html').send('<main><h1>Pricing Twin</h1></main>'),
     );
@@ -209,7 +209,7 @@ describe('standards & differentiators (Content-Signal, .md routing, WebMCP, dire
     expect(report.score).toBe(100);
     expect(report.grade).toBe('A');
 
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'ai-mirror-std-'));
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'refractmd-std-'));
     try {
       const file = path.join(dir, 'page.html');
       await writeFile(file, greatHtml, 'utf8');

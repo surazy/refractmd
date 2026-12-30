@@ -10,19 +10,19 @@ import {
   generateLlmsTxt,
   HtmlSizeLimitError,
   type ActionsManifestConfig,
-  type AIMirror,
+  type RefractMD,
   type LlmsConfig,
   type MirrorOptions,
 } from '../core/index';
 
-export interface ExpressAIMirrorOptions extends MirrorOptions {
-  /** Existing {@link AIMirror} instance to reuse (optional). */
-  mirror?: AIMirror;
+export interface ExpressRefractMDOptions extends MirrorOptions {
+  /** Existing {@link RefractMD} instance to reuse (optional). */
+  mirror?: RefractMD;
   /** Base origin URL used for resolving relative URLs. */
   siteUrl?: string;
   /** Append `Vary: Accept` and inject `<link rel="alternate">` on browser HTML responses. @default true */
   injectHtmlHeaders?: boolean;
-  /** Emit `X-AI-Mirror` and `X-Markdown-Tokens` headers. @default true */
+  /** Emit `X-RefractMD` and `X-Markdown-Tokens` headers. @default true */
   debugHeaders?: boolean;
   /** Style used when deriving `<link rel="alternate">` URLs. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
@@ -81,8 +81,8 @@ function resolveUrl(req: IncomingMessage & { originalUrl?: string; protocol?: st
  * Express / Connect middleware that intercepts `200` `text/html` responses and serves
  * clean Agentic Markdown twins when `Accept: text/markdown` or a known AI User-Agent matches.
  */
-export function createExpressAIMirror(
-  options: ExpressAIMirrorOptions = {},
+export function createExpressRefractMD(
+  options: ExpressRefractMDOptions = {},
 ): ExpressLikeMiddleware {
   const mirror = options.mirror ?? createMirror(options);
   const injectHtmlHeaders = options.injectHtmlHeaders ?? true;
@@ -243,7 +243,7 @@ export function createExpressAIMirror(
           );
         }
         if (debugHeaders) {
-          res.setHeader('x-ai-mirror', result.cacheStatus);
+          res.setHeader('x-refractmd', result.cacheStatus);
           res.setHeader('x-markdown-tokens', String(result.estimatedTokens));
         }
 
@@ -254,7 +254,7 @@ export function createExpressAIMirror(
         );
       } catch (err) {
         if (err instanceof HtmlSizeLimitError) {
-          if (debugHeaders) res.setHeader('x-ai-mirror', 'skipped-too-large');
+          if (debugHeaders) res.setHeader('x-refractmd', 'skipped-too-large');
           return originalEnd(
             method === 'HEAD' ? undefined : html,
             'utf8',

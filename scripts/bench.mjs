@@ -32,7 +32,7 @@ function generateSyntheticPage(targetSections, label) {
 <html lang="en">
   <head>
     <title>Benchmark — ${label}</title>
-    <meta name="description" content="Synthetic HTML benchmark payload for ai-mirror." />
+    <meta name="description" content="Synthetic HTML benchmark payload for refractmd." />
     <style>${'.noise { color: red; }\n'.repeat(20)}</style>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Article","headline":"Benchmark ${label}"}
@@ -52,7 +52,7 @@ function generateSyntheticPage(targetSections, label) {
         </form>
       </article>
     </main>
-    <footer>© 2026 ai-mirror benchmark</footer>
+    <footer>© 2026 refractmd benchmark</footer>
   </body>
 </html>`;
 }
@@ -90,7 +90,7 @@ function runBench(name, html, iterations) {
   );
 }
 
-console.log('ai-mirror HTML -> Agentic Markdown Benchmark\n');
+console.log('refractmd HTML -> Agentic Markdown Benchmark\n');
 runBench('Small', generateSyntheticPage(2, 'Small'), 300);
 runBench('Medium', generateSyntheticPage(20, 'Medium'), 150);
 runBench('Large', generateSyntheticPage(80, 'Large'), 50);

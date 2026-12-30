@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ai-mirror — Full Documentation</title>
-  <meta name="description" content="Complete documentation for ai-mirror: zero-dependency Agentic Markdown, content negotiation, llms.txt, actions.json, OpenAPI 3.1, MCP server, WebMCP, RAG chunking, and 10+ framework adapters." />
+  <title>refractmd — Full Documentation</title>
+  <meta name="description" content="Complete documentation for refractmd: zero-dependency Agentic Markdown, content negotiation, llms.txt, actions.json, OpenAPI 3.1, MCP server, WebMCP, RAG chunking, and 10+ framework adapters." />
   <link rel="alternate" type="text/markdown" href="../README.md" title="README" />
   <style>
     :root {
@@ -331,7 +331,7 @@
   <header class="topbar">
     <div class="brand">
       <button id="menu-toggle" class="icon-btn menu-btn" aria-label="Toggle navigation">Menu</button>
-      <span>ai-mirror</span>
+      <span>refractmd</span>
       <span class="badge">v0.1.0</span>
     </div>
     <div class="topbar-actions">
@@ -388,7 +388,7 @@
     <main class="content">
       <!-- OVERVIEW -->
       <section id="overview">
-        <h1>ai-mirror Documentation</h1>
+        <h1>refractmd Documentation</h1>
         <p class="lead">
           A lightweight, <strong>zero-runtime-dependency</strong> TypeScript library that serves AI-friendly
           <strong>Agentic Markdown</strong> twins of websites via HTTP content negotiation and generates
@@ -426,7 +426,7 @@
       <!-- INSTALL -->
       <section id="install">
         <h2>Installation &amp; Subpath Exports</h2>
-        <pre><code class="language-bash">npm install ai-mirror
+        <pre><code class="language-bash">npm install refractmd
 # or link locally during development
 npm link</code></pre>
 
@@ -438,18 +438,18 @@ npm link</code></pre>
               <tr><th>Subpath</th><th>Runtime</th><th>Primary Exports</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>ai-mirror</code> / <code>ai-mirror/core</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td>Detector, HTML→Markdown transformer, Agentic Markdown, OpenAPI/MCP/WebMCP, safety, RAG chunker, cache, headers, discovery, rules, telemetry, auditor, <code>createMirror()</code></td></tr>
-              <tr><td><code>ai-mirror/mcp</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createMcpServer</code>, <code>createMcpHttpHandler</code>, <code>startMcpStdioServer</code></td></tr>
-              <tr><td><code>ai-mirror/fastify</code></td><td><span class="pill node">Node</span></td><td><code>aiMirrorPlugin</code>, <code>createMarkdownRewriteUrl</code></td></tr>
-              <tr><td><code>ai-mirror/express</code></td><td><span class="pill node">Node</span></td><td><code>createExpressAIMirror</code></td></tr>
-              <tr><td><code>ai-mirror/hono</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createHonoAIMirror</code>, <code>createLlmsRoute</code>, <code>createLlmsFullRoute</code>, <code>createActionsJsonRoute</code></td></tr>
-              <tr><td><code>ai-mirror/cloudflare</code></td><td><span class="pill edge">Edge</span></td><td><code>createCloudflareWorker</code></td></tr>
-              <tr><td><code>ai-mirror/next</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createAIMirrorMiddleware</code>, <code>createAIMirrorHandler</code>, <code>transformResponseToMarkdown</code>, <code>createLlmsHandler</code>, <code>createLlmsFullHandler</code></td></tr>
-              <tr><td><code>ai-mirror/vite</code></td><td><span class="pill node">Build</span></td><td><code>aiMirrorPlugin</code>, <code>generateBuildMirror</code></td></tr>
-              <tr><td><code>ai-mirror/astro</code></td><td><span class="pill node">Build</span></td><td><code>aiMirrorAstro</code></td></tr>
-              <tr><td><code>ai-mirror/sveltekit</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createSvelteKitAIMirror</code></td></tr>
-              <tr><td><code>ai-mirror/nuxt</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createNuxtAIMirror</code>, <code>createNitroLlmsHandler</code>, <code>createNitroLlmsFullHandler</code>, <code>createNitroActionsHandler</code></td></tr>
-              <tr><td><code>npx ai-mirror</code></td><td><span class="pill node">CLI</span></td><td><code>inspect</code>, <code>openapi</code>, <code>mcp</code>, <code>webmcp</code>, <code>audit</code>, <code>build</code>, <code>crawl</code></td></tr>
+              <tr><td><code>refractmd</code> / <code>refractmd/core</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td>Detector, HTML→Markdown transformer, Agentic Markdown, OpenAPI/MCP/WebMCP, safety, RAG chunker, cache, headers, discovery, rules, telemetry, auditor, <code>createMirror()</code></td></tr>
+              <tr><td><code>refractmd/mcp</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createMcpServer</code>, <code>createMcpHttpHandler</code>, <code>startMcpStdioServer</code></td></tr>
+              <tr><td><code>refractmd/fastify</code></td><td><span class="pill node">Node</span></td><td><code>refractMdPlugin</code>, <code>createMarkdownRewriteUrl</code></td></tr>
+              <tr><td><code>refractmd/express</code></td><td><span class="pill node">Node</span></td><td><code>createExpressRefractMD</code></td></tr>
+              <tr><td><code>refractmd/hono</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createHonoRefractMD</code>, <code>createLlmsRoute</code>, <code>createLlmsFullRoute</code>, <code>createActionsJsonRoute</code></td></tr>
+              <tr><td><code>refractmd/cloudflare</code></td><td><span class="pill edge">Edge</span></td><td><code>createCloudflareWorker</code></td></tr>
+              <tr><td><code>refractmd/next</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createRefractMDMiddleware</code>, <code>createRefractMDHandler</code>, <code>transformResponseToMarkdown</code>, <code>createLlmsHandler</code>, <code>createLlmsFullHandler</code></td></tr>
+              <tr><td><code>refractmd/vite</code></td><td><span class="pill node">Build</span></td><td><code>refractMdPlugin</code>, <code>generateBuildMirror</code></td></tr>
+              <tr><td><code>refractmd/astro</code></td><td><span class="pill node">Build</span></td><td><code>refractMdAstro</code></td></tr>
+              <tr><td><code>refractmd/sveltekit</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createSvelteKitRefractMD</code></td></tr>
+              <tr><td><code>refractmd/nuxt</code></td><td><span class="pill edge">Node &amp; Edge</span></td><td><code>createNuxtRefractMD</code>, <code>createNitroLlmsHandler</code>, <code>createNitroLlmsFullHandler</code>, <code>createNitroActionsHandler</code></td></tr>
+              <tr><td><code>npx refractmd</code></td><td><span class="pill node">CLI</span></td><td><code>inspect</code>, <code>openapi</code>, <code>mcp</code>, <code>webmcp</code>, <code>audit</code>, <code>build</code>, <code>crawl</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -491,7 +491,7 @@ npm link</code></pre>
       <!-- QUICK START -->
       <section id="quickstart">
         <h2>Quick Start</h2>
-        <pre><code class="language-ts">import { createMirror, generateLlmsTxt } from 'ai-mirror/core';
+        <pre><code class="language-ts">import { createMirror, generateLlmsTxt } from 'refractmd/core';
 
 const mirror = createMirror({
   cache: { maxEntries: 500, ttl: 5 * 60_000, staleWhileRevalidate: 60_000 },
@@ -584,7 +584,7 @@ const llmsTxt = generateLlmsTxt({
               <tr><td><code>prettyTables</code></td><td><code>true</code></td><td>Pads columns cleanly, honors alignments (<code>:---</code>, <code>:---:</code>, <code>---:</code>), escapes <code>|</code>, handles <code>colspan</code>, and promotes first row if <code>&lt;thead&gt;</code> is missing.</td></tr>
               <tr><td><code>bulletListMarker</code> / <code>codeFence</code></td><td><code>'-'</code> / <code>'```'</code></td><td>Customize list markers and dynamic-length code fences with language class extraction.</td></tr>
               <tr><td><code>prependTitleIfMissingH1</code></td><td><code>false</code></td><td>Prepends <code># &lt;title&gt;</code> if no <code>&lt;h1&gt;</code> is present.</td></tr>
-              <tr><td><code>maxHtmlBytes</code></td><td><code>5_242_880</code></td><td>5 MiB guard; throws <code>HtmlSizeLimitError</code> (HTTP adapters skip gracefully with <code>x-ai-mirror: skipped-too-large</code>).</td></tr>
+              <tr><td><code>maxHtmlBytes</code></td><td><code>5_242_880</code></td><td>5 MiB guard; throws <code>HtmlSizeLimitError</code> (HTTP adapters skip gracefully with <code>x-refractmd: skipped-too-large</code>).</td></tr>
               <tr><td><code>maxDepth</code></td><td><code>256</code></td><td>Caps DOM nesting depth against adversarial deeply nested HTML.</td></tr>
               <tr><td><code>maxTokens</code></td><td><code>undefined</code></td><td>Priority token budget cap (see <a href="#budget-rag">Token Budget</a>).</td></tr>
             </tbody>
@@ -666,7 +666,7 @@ links_count:
         <p><code>applyTokenBudget(markdown, { maxTokens, sourceUrl })</code> (or <code>transformHtml(html, { maxTokens })</code>) keeps YAML frontmatter, <code>```json:ld</code>, primary headings, and Action Blocks first, then trims lower-priority prose with a continuation notice and sets <code>x-markdown-truncated: 1</code> on HTTP responses.</p>
 
         <h3>RAG Chunker (<code>chunkMarkdown</code>)</h3>
-        <pre><code class="language-ts">import { chunkMarkdown } from 'ai-mirror/core';
+        <pre><code class="language-ts">import { chunkMarkdown } from 'refractmd/core';
 
 const chunks = chunkMarkdown(markdown, {
   maxChunkTokens: 500,
@@ -687,7 +687,7 @@ const chunks = chunkMarkdown(markdown, {
           <li><code>Content-Signal</code> — aligned with Cloudflare's Content Signals framework (defaults to <code>ai-train=yes, search=yes, ai-input=yes</code>; pass <code>contentSignal: { aiTrain: false, search: true, aiInput: true }</code> or <code>false</code> to omit).</li>
           <li><code>Link</code> + HTML <code>&lt;head&gt;</code> injection — idempotently injects <code>&lt;link rel="alternate" type="text/markdown" href="..."&gt;</code> and <code>&lt;link rel="describedby" type="text/plain" href="/llms.txt"&gt;</code>.</li>
           <li>Weak <code>ETag</code> &amp; <code>304 Not Modified</code> — <code>buildWeakEtag(result.semanticHash)</code> emits <code>W/"&lt;fnv1a&gt;"</code> ignoring script/ad/nonce churn; <code>matchesIfNoneMatch()</code> handles weak/strong comparisons, lists, and <code>*</code>.</li>
-          <li><code>X-AI-Mirror</code> (<code>hit</code> | <code>stale</code> | <code>miss</code> | <code>skipped-too-large</code>), <code>X-Markdown-Tokens</code>, and <code>X-Markdown-Truncated</code>.</li>
+          <li><code>X-RefractMD</code> (<code>hit</code> | <code>stale</code> | <code>miss</code> | <code>skipped-too-large</code>), <code>X-Markdown-Tokens</code>, and <code>X-Markdown-Truncated</code>.</li>
         </ul>
       </section>
 
@@ -712,7 +712,7 @@ const chunks = chunkMarkdown(markdown, {
   generateLlmsFromSitemap,
   generateRobotsTxt,
   parseSitemapXml,
-} from 'ai-mirror/core';
+} from 'refractmd/core';
 
 const robots = generateRobotsTxt({
   siteUrl: 'https://acme.dev',
@@ -736,7 +736,7 @@ const llmsConfig = generateLlmsFromSitemap(sitemapXml, { title: 'Acme', maxPages
   generateActionsManifest,
   generateWebMcpScript,
   transformHtml,
-} from 'ai-mirror/core';
+} from 'refractmd/core';
 
 const { actions = [] } = transformHtml(html, { baseUrl: 'https://acme.dev/pricing' });
 
@@ -755,9 +755,9 @@ const browserSnippet = generateWebMcpScript(actions);</code></pre>
 
       <!-- MCP SERVER -->
       <section id="mcp-server">
-        <h2>Live MCP Server (<code>ai-mirror/mcp</code>)</h2>
+        <h2>Live MCP Server (<code>refractmd/mcp</code>)</h2>
         <p>Zero-dependency JSON-RPC 2.0 server supporting <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, and <code>resources/read</code>. Exposes <code>read_page</code>, <code>search_llms_txt</code>, and one tool per discovered form action (dry-run by default unless <code>allowActionExecution: true</code> or a custom <code>actionExecutor</code> is provided).</p>
-        <pre><code class="language-ts">import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'ai-mirror/mcp';
+        <pre><code class="language-ts">import { createMcpHttpHandler, createMcpServer, startMcpStdioServer } from 'refractmd/mcp';
 
 const server = createMcpServer({
   name: 'acme-docs-mcp',
@@ -788,7 +788,7 @@ startMcpStdioServer(server);</code></pre>
       <!-- ROUTES & TELEMETRY -->
       <section id="routes-telemetry">
         <h2>Per-Route Rules &amp; Telemetry Stats</h2>
-        <pre><code class="language-ts">import { createMirror, createStatsCollector } from 'ai-mirror/core';
+        <pre><code class="language-ts">import { createMirror, createStatsCollector } from 'refractmd/core';
 
 const stats = createStatsCollector(500);
 const mirror = createMirror({
@@ -842,26 +842,26 @@ console.log(stats.snapshot());</code></pre>
 
         <div class="tab-panel active" data-panel="fastify">
           <pre><code class="language-ts">import Fastify from 'fastify';
-import { aiMirrorPlugin, createMarkdownRewriteUrl } from 'ai-mirror/fastify';
+import { refractMdPlugin, createMarkdownRewriteUrl } from 'refractmd/fastify';
 
 const app = Fastify({ rewriteUrl: createMarkdownRewriteUrl() });
-await app.register(aiMirrorPlugin, {
+await app.register(refractMdPlugin, {
   siteUrl: 'https://acme.dev',
   transform: { includeFrontmatter: true },
   headers: { contentSignal: { aiTrain: true, search: true, aiInput: true } },
   llms: { config: { title: 'Acme', pages: [] } },
   actions: { config: { title: 'Acme Actions', pages: [] } },
   robots: { siteUrl: 'https://acme.dev', allowAiBots: ['GPTBot'] },
-  statsEndpoint: true, // mounts GET /_ai-mirror/stats
+  statsEndpoint: true, // mounts GET /_refractmd/stats
 });</code></pre>
         </div>
 
         <div class="tab-panel" data-panel="express">
           <pre><code class="language-ts">import express from 'express';
-import { createExpressAIMirror } from 'ai-mirror/express';
+import { createExpressRefractMD } from 'refractmd/express';
 
 const app = express();
-app.use(createExpressAIMirror({
+app.use(createExpressRefractMD({
   siteUrl: 'https://acme.dev',
   llms: { config: { title: 'Acme', pages: [] } },
   actions: { config: { title: 'Acme Actions', pages: [] } },
@@ -870,22 +870,22 @@ app.use(createExpressAIMirror({
 
         <div class="tab-panel" data-panel="next">
           <pre><code class="language-ts">// middleware.ts
-import { createAIMirrorMiddleware } from 'ai-mirror/next';
-export const middleware = createAIMirrorMiddleware({
-  rewritePath: '/api/ai-mirror',
+import { createRefractMDMiddleware } from 'refractmd/next';
+export const middleware = createRefractMDMiddleware({
+  rewritePath: '/api/refractmd',
   headers: { llmsTxtUrl: '/llms.txt' },
 });
 
 // app/llms.txt/route.ts
-import { createLlmsHandler } from 'ai-mirror/next';
+import { createLlmsHandler } from 'refractmd/next';
 export const GET = createLlmsHandler({ title: 'Acme', pages: [] });
 
 // app/llms-full.txt/route.ts
-import { createLlmsFullHandler } from 'ai-mirror/next';
+import { createLlmsFullHandler } from 'refractmd/next';
 export const GET = createLlmsFullHandler({ title: 'Acme', pages: [] });
 
-// app/api/ai-mirror/route.ts
-import { transformResponseToMarkdown } from 'ai-mirror/next';
+// app/api/refractmd/route.ts
+import { transformResponseToMarkdown } from 'refractmd/next';
 export async function GET(request: Request) {
   const target = new URL(request.url).searchParams.get('path') ?? '/';
   const res = await fetch(new URL(target, request.url), { headers: { accept: 'text/html' } });
@@ -897,20 +897,20 @@ export async function GET(request: Request) {
           <pre><code class="language-ts">import { Hono } from 'hono';
 import {
   createActionsJsonRoute,
-  createHonoAIMirror,
+  createHonoRefractMD,
   createLlmsFullRoute,
   createLlmsRoute,
-} from 'ai-mirror/hono';
+} from 'refractmd/hono';
 
 const app = new Hono();
-app.use('*', createHonoAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } }));
+app.use('*', createHonoRefractMD({ headers: { llmsTxtUrl: '/llms.txt' } }));
 app.get('/llms.txt', createLlmsRoute({ title: 'Acme', pages: [] }));
 app.get('/llms-full.txt', createLlmsFullRoute({ title: 'Acme', pages: [] }));
 app.get('/actions.json', createActionsJsonRoute({ title: 'Acme', pages: [] }));</code></pre>
         </div>
 
         <div class="tab-panel" data-panel="cloudflare">
-          <pre><code class="language-ts">import { createCloudflareWorker } from 'ai-mirror/cloudflare';
+          <pre><code class="language-ts">import { createCloudflareWorker } from 'refractmd/cloudflare';
 
 export default createCloudflareWorker((request) => fetch(request), {
   headers: { contentSignal: { aiTrain: false, search: true, aiInput: true } },
@@ -923,11 +923,11 @@ export default createCloudflareWorker((request) => fetch(request), {
         <div class="tab-panel" data-panel="vite">
           <pre><code class="language-ts">// vite.config.ts
 import { defineConfig } from 'vite';
-import { aiMirrorPlugin } from 'ai-mirror/vite';
+import { refractMdPlugin } from 'refractmd/vite';
 
 export default defineConfig({
   plugins: [
-    aiMirrorPlugin({
+    refractMdPlugin({
       siteTitle: 'Acme Docs',
       siteDescription: 'Static docs mirrored to Agentic Markdown.',
       siteUrl: 'https://acme.dev',
@@ -937,26 +937,26 @@ export default defineConfig({
 
 // astro.config.mjs
 import { defineConfig } from 'astro/config';
-import { aiMirrorAstro } from 'ai-mirror/astro';
+import { refractMdAstro } from 'refractmd/astro';
 
 export default defineConfig({
-  integrations: [aiMirrorAstro({ siteTitle: 'Acme Astro', siteUrl: 'https://acme.dev' })],
+  integrations: [refractMdAstro({ siteTitle: 'Acme Astro', siteUrl: 'https://acme.dev' })],
 });</code></pre>
         </div>
 
         <div class="tab-panel" data-panel="sveltekit">
           <pre><code class="language-ts">// SvelteKit: src/hooks.server.ts
-import { createSvelteKitAIMirror } from 'ai-mirror/sveltekit';
-export const handle = createSvelteKitAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } });
+import { createSvelteKitRefractMD } from 'refractmd/sveltekit';
+export const handle = createSvelteKitRefractMD({ headers: { llmsTxtUrl: '/llms.txt' } });
 
 // Nuxt 3 / Nitro plugin
 import {
   createNitroActionsHandler,
   createNitroLlmsHandler,
-  createNuxtAIMirror,
-} from 'ai-mirror/nuxt';
+  createNuxtRefractMD,
+} from 'refractmd/nuxt';
 
-const renderHook = createNuxtAIMirror({ headers: { llmsTxtUrl: '/llms.txt' } });
+const renderHook = createNuxtRefractMD({ headers: { llmsTxtUrl: '/llms.txt' } });
 export const llmsHandler = createNitroLlmsHandler({ title: 'Acme', pages: [] });
 export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: [] });</code></pre>
         </div>
@@ -964,18 +964,18 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
 
       <!-- CLI -->
       <section id="cli">
-        <h2>CLI Reference (<code>npx ai-mirror</code>)</h2>
+        <h2>CLI Reference (<code>npx refractmd</code>)</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Command</th><th>Description</th></tr></thead>
             <tbody>
-              <tr><td><code>ai-mirror inspect &lt;url|file&gt;</code></td><td>Show HTML vs Markdown size, token savings, <code>semanticHash</code>, content type, auth flag, JSON-LD &amp; actions. Flags: <code>--json</code>, <code>--markdown</code>, <code>--minimal</code>, <code>--max-tokens &lt;n&gt;</code>.</td></tr>
-              <tr><td><code>ai-mirror openapi &lt;url|file&gt;</code></td><td>Emit OpenAPI 3.1.0 JSON for detected form actions.</td></tr>
-              <tr><td><code>ai-mirror mcp &lt;url|file&gt;</code></td><td>Emit MCP tool definitions JSON.</td></tr>
-              <tr><td><code>ai-mirror webmcp &lt;url|file&gt;</code></td><td>Emit W3C WebMCP descriptors (add <code>--script</code> for inline browser tag).</td></tr>
-              <tr><td><code>ai-mirror audit &lt;url|file&gt;</code></td><td>Score a page 0–100 (Grade A–F) for AI-readiness and safety. Flag: <code>--json</code>.</td></tr>
-              <tr><td><code>ai-mirror build &lt;dir&gt;</code></td><td>Generate parallel <code>.md</code> twins, enriched <code>llms.txt</code>, <code>llms-full.txt</code>, and <code>actions.json</code>.</td></tr>
-              <tr><td><code>ai-mirror crawl &lt;url&gt;</code></td><td>Crawl a live origin (seeds from <code>sitemap.xml</code>) into <code>.md</code> files + <code>llms.txt</code>, <code>llms-full.txt</code>, <code>actions.json</code>, <code>openapi.json</code>, and <code>robots.txt</code>. Flags: <code>--out</code>, <code>--max-pages</code>, <code>--delay</code>, <code>--no-sitemap</code>.</td></tr>
+              <tr><td><code>refractmd inspect &lt;url|file&gt;</code></td><td>Show HTML vs Markdown size, token savings, <code>semanticHash</code>, content type, auth flag, JSON-LD &amp; actions. Flags: <code>--json</code>, <code>--markdown</code>, <code>--minimal</code>, <code>--max-tokens &lt;n&gt;</code>.</td></tr>
+              <tr><td><code>refractmd openapi &lt;url|file&gt;</code></td><td>Emit OpenAPI 3.1.0 JSON for detected form actions.</td></tr>
+              <tr><td><code>refractmd mcp &lt;url|file&gt;</code></td><td>Emit MCP tool definitions JSON.</td></tr>
+              <tr><td><code>refractmd webmcp &lt;url|file&gt;</code></td><td>Emit W3C WebMCP descriptors (add <code>--script</code> for inline browser tag).</td></tr>
+              <tr><td><code>refractmd audit &lt;url|file&gt;</code></td><td>Score a page 0–100 (Grade A–F) for AI-readiness and safety. Flag: <code>--json</code>.</td></tr>
+              <tr><td><code>refractmd build &lt;dir&gt;</code></td><td>Generate parallel <code>.md</code> twins, enriched <code>llms.txt</code>, <code>llms-full.txt</code>, and <code>actions.json</code>.</td></tr>
+              <tr><td><code>refractmd crawl &lt;url&gt;</code></td><td>Crawl a live origin (seeds from <code>sitemap.xml</code>) into <code>.md</code> files + <code>llms.txt</code>, <code>llms-full.txt</code>, <code>actions.json</code>, <code>openapi.json</code>, and <code>robots.txt</code>. Flags: <code>--out</code>, <code>--max-pages</code>, <code>--delay</code>, <code>--no-sitemap</code>.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1006,7 +1006,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Capability</th><th>ai-mirror</th><th>Cloudflare MD</th><th>markdown-for-agents</th><th>WebMCP</th><th>Firecrawl / Jina</th></tr>
+              <tr><th>Capability</th><th>refractmd</th><th>Cloudflare MD</th><th>markdown-for-agents</th><th>WebMCP</th><th>Firecrawl / Jina</th></tr>
             </thead>
             <tbody>
               <tr><td>Origin-side, zero browser</td><td>Yes</td><td>Yes (CF only)</td><td>Yes</td><td>Browser API</td><td>No (external API)</td></tr>
@@ -1025,7 +1025,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
 
       <!-- API INDEX -->
       <section id="api-index">
-        <h2>Complete API Index (<code>ai-mirror/core</code>)</h2>
+        <h2>Complete API Index (<code>refractmd/core</code>)</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Module</th><th>Exports</th></tr></thead>
@@ -1047,7 +1047,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
       </section>
 
       <footer class="doc-footer">
-        <span>ai-mirror v0.1.0 &middot; MIT License</span>
+        <span>refractmd v0.1.0 &middot; MIT License</span>
         <span>Zero runtime dependencies &middot; Dual ESM + CJS</span>
       </footer>
     </main>
@@ -1064,7 +1064,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
 
       // Restore theme preference
       try {
-        const saved = localStorage.getItem('ai-mirror-theme');
+        const saved = localStorage.getItem('refractmd-theme');
         if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
       } catch (_) {}
       const syncThemeLabel = () => {
@@ -1075,7 +1075,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
       themeBtn.addEventListener('click', () => {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        try { localStorage.setItem('ai-mirror-theme', next); } catch (_) {}
+        try { localStorage.setItem('refractmd-theme', next); } catch (_) {}
         syncThemeLabel();
       });
 

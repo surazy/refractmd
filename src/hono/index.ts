@@ -9,7 +9,7 @@ import {
   generateLlmsTxt,
   HtmlSizeLimitError,
   type ActionsManifestConfig,
-  type AIMirror,
+  type RefractMD,
   type LlmsConfig,
   type MirrorOptions,
 } from '../core/index';
@@ -23,21 +23,21 @@ export interface HonoContextLike {
   res: Response;
 }
 
-export interface HonoAIMirrorOptions extends MirrorOptions {
-  /** Existing {@link AIMirror} instance to reuse (optional). */
-  mirror?: AIMirror;
+export interface HonoRefractMDOptions extends MirrorOptions {
+  /** Existing {@link RefractMD} instance to reuse (optional). */
+  mirror?: RefractMD;
   /** Style used when deriving `<link rel="alternate">` URLs. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
-  /** Emit `X-AI-Mirror` and `X-Markdown-Tokens` headers. @default true */
+  /** Emit `X-RefractMD` and `X-Markdown-Tokens` headers. @default true */
   debugHeaders?: boolean;
 }
 
 /**
- * Edge-native Hono middleware (`app.use('*', createHonoAIMirror(...))`).
+ * Edge-native Hono middleware (`app.use('*', createHonoRefractMD(...))`).
  * Works on Cloudflare Workers, Deno, Bun, and Node.js with zero dependencies.
  */
-export function createHonoAIMirror(
-  options: HonoAIMirrorOptions = {},
+export function createHonoRefractMD(
+  options: HonoRefractMDOptions = {},
 ): (c: HonoContextLike, next: () => Promise<void>) => Promise<void> {
   const mirror = options.mirror ?? createMirror(options);
   const debugHeaders = options.debugHeaders ?? true;
@@ -108,7 +108,7 @@ export function createHonoAIMirror(
       if (err instanceof HtmlSizeLimitError) {
         const headers = new Headers(c.res.headers);
         headers.set('vary', appendVaryHeader(headers.get('vary'), 'Accept'));
-        if (debugHeaders) headers.set('x-ai-mirror', 'skipped-too-large');
+        if (debugHeaders) headers.set('x-refractmd', 'skipped-too-large');
         c.res = new Response(method === 'HEAD' ? null : html, {
           status: 200,
           headers,

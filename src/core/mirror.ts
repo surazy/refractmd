@@ -32,7 +32,7 @@ export interface WarmResult {
   error?: string;
 }
 
-export interface AIMirror {
+export interface RefractMD {
   /** Detect whether an incoming request should receive Markdown. */
   detect(headers: HeaderMap | undefined | null, url?: string): DetectionResult;
   /** Async detection supporting `detector.verifyBot`. */
@@ -65,10 +65,10 @@ export interface AIMirror {
 }
 
 /**
- * Create a reusable `ai-mirror` instance combining detection, transformation,
+ * Create a reusable `refractmd` instance combining detection, transformation,
  * caching, per-route rules, cache warming, telemetry, and discovery link injection.
  */
-export function createMirror(options: ExtendedMirrorOptions = {}): AIMirror {
+export function createMirror(options: ExtendedMirrorOptions = {}): RefractMD {
   const cache =
     options.cache === false ? undefined : createCache<TransformResult>(options.cache);
   const stats = options.stats;

@@ -6,19 +6,19 @@ import {
   deriveMarkdownUrl,
   generateLlmsFullTxt,
   generateLlmsTxt,
-  type AIMirror,
+  type RefractMD,
   type LlmsConfig,
   type MirrorOptions,
 } from '../core/index';
 
-export interface NextAIMirrorOptions extends MirrorOptions {
-  /** Existing {@link AIMirror} instance to reuse (optional). */
-  mirror?: AIMirror;
+export interface NextRefractMDOptions extends MirrorOptions {
+  /** Existing {@link RefractMD} instance to reuse (optional). */
+  mirror?: RefractMD;
   /** Style used when deriving `<link rel="alternate">` Markdown URLs. @default 'parallel' */
   markdownUrlStyle?: 'parallel' | 'clean';
-  /** Whether to include `X-AI-Mirror` and `X-Markdown-Tokens` headers. @default true */
+  /** Whether to include `X-RefractMD` and `X-Markdown-Tokens` headers. @default true */
   debugHeaders?: boolean;
-  /** Optional rewrite target path for `createAIMirrorMiddleware()` (e.g. `'/api/ai-mirror'`). */
+  /** Optional rewrite target path for `createRefractMDMiddleware()` (e.g. `'/api/refractmd'`). */
   rewritePath?: string;
   /** Optional query param name carrying the original path on rewrites. @default 'path' */
   rewriteParam?: string;
@@ -50,7 +50,7 @@ export interface NextLlmsHandlerOptions {
 export async function transformResponseToMarkdown(
   request: Request,
   response: Response,
-  options: NextAIMirrorOptions = {},
+  options: NextRefractMDOptions = {},
 ): Promise<Response> {
   const method = request.method.toUpperCase();
   if ((method !== 'GET' && method !== 'HEAD') || response.status !== 200) {
@@ -121,12 +121,12 @@ export async function transformResponseToMarkdown(
  * Create a Next.js App Router / Edge handler wrapper that runs `handler(request)`
  * and automatically serves a Markdown twin to AI clients.
  */
-export function createAIMirrorHandler(
+export function createRefractMDHandler(
   handler: (request: Request) => Response | Promise<Response>,
-  options: NextAIMirrorOptions = {},
+  options: NextRefractMDOptions = {},
 ): (request: Request) => Promise<Response> {
   const mirror = options.mirror ?? createMirror(options);
-  const resolvedOptions: NextAIMirrorOptions = { ...options, mirror };
+  const resolvedOptions: NextRefractMDOptions = { ...options, mirror };
 
   return async (request: Request): Promise<Response> => {
     const response = await handler(request);
@@ -139,11 +139,11 @@ export function createAIMirrorHandler(
  *
  * - For AI clients / `Accept: text/markdown`: rewrites to `rewritePath` (if provided)
  *   so an internal route handler can fetch and convert the HTML, or annotates the
- *   pass-through response with `x-ai-mirror-matched: 1` and `Vary: Accept`.
+ *   pass-through response with `x-refractmd-matched: 1` and `Vary: Accept`.
  * - For regular browsers: sets `Vary: Accept` and RFC 8288 `Link` discovery headers.
  */
-export function createAIMirrorMiddleware(
-  options: NextAIMirrorOptions = {},
+export function createRefractMDMiddleware(
+  options: NextRefractMDOptions = {},
 ): (request: Request) => Response {
   const mirror = options.mirror ?? createMirror(options);
   const markdownUrlStyle = options.markdownUrlStyle ?? 'parallel';
@@ -178,12 +178,12 @@ export function createAIMirrorMiddleware(
     });
 
     if (detection.matched) {
-      headers.set('x-ai-mirror-matched', '1');
+      headers.set('x-refractmd-matched', '1');
       if (detection.reason) {
-        headers.set('x-ai-mirror-reason', detection.reason);
+        headers.set('x-refractmd-reason', detection.reason);
       }
       if (detection.matchedAgent) {
-        headers.set('x-ai-mirror-agent', detection.matchedAgent);
+        headers.set('x-refractmd-agent', detection.matchedAgent);
       }
 
       if (options.rewritePath) {
@@ -202,7 +202,7 @@ export function createAIMirrorMiddleware(
  *
  * Usage in `app/llms.txt/route.ts`:
  * ```ts
- * import { createLlmsHandler } from 'ai-mirror/next';
+ * import { createLlmsHandler } from 'refractmd/next';
  * export const GET = createLlmsHandler({ title: 'My Site', pages: [...] });
  * ```
  */
@@ -232,7 +232,7 @@ export function createLlmsHandler(
  *
  * Usage in `app/llms-full.txt/route.ts`:
  * ```ts
- * import { createLlmsFullHandler } from 'ai-mirror/next';
+ * import { createLlmsFullHandler } from 'refractmd/next';
  * export const GET = createLlmsFullHandler({ title: 'My Site', pages: [...] });
  * ```
  */

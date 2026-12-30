@@ -1,5 +1,5 @@
 {
-  "name": "ai-mirror",
+  "name": "refractmd",
   "version": "0.1.0",
   "description": "Lightweight, zero-dependency library that serves AI-friendly Agentic Markdown twins of websites via content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, OpenAPI 3.1, and MCP tools & servers.",
   "type": "module",
@@ -28,7 +28,7 @@
     "nuxt"
   ],
   "bin": {
-    "ai-mirror": "./dist/cli/index.js"
+    "refractmd": "./dist/cli/index.js"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
