@@ -4,6 +4,17 @@
   "description": "Lightweight, zero-dependency library that serves AI-friendly Agentic Markdown twins of websites via content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, OpenAPI 3.1, and MCP tools & servers.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://surazy.github.io/refractmd/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/surazy/refractmd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/surazy/refractmd/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "keywords": [
     "ai",
