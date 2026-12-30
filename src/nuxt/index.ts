@@ -4,6 +4,7 @@ import {
   buildWeakEtag,
   createMirror,
   deriveMarkdownUrl,
+  formatContentSignal,
   generateActionsManifest,
   generateLlmsFullTxt,
   generateLlmsTxt,
@@ -105,6 +106,12 @@ export function createNuxtAIMirror(
       const etag = buildWeakEtag(result.semanticHash);
       applyHeader('content-type', 'text/markdown; charset=utf-8');
       applyHeader('etag', etag);
+      if (options.headers?.contentSignal !== false) {
+        applyHeader(
+          'content-signal',
+          formatContentSignal(options.headers?.contentSignal),
+        );
+      }
       if (debugHeaders) {
         applyHeader('x-ai-mirror', result.cacheStatus);
         applyHeader('x-markdown-tokens', String(result.estimatedTokens));

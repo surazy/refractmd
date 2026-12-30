@@ -7,12 +7,14 @@ import {
   createStatsCollector,
   deriveMarkdownUrl,
   estimateTokens,
+  formatContentSignal,
   generateActionsManifest,
   generateLlmsFullTxt,
   generateLlmsTxt,
   generateRobotsTxt,
   HtmlSizeLimitError,
   matchesIfNoneMatch,
+  stripMarkdownExtension,
   type ActionsManifestConfig,
   type AIMirror,
   type ExtendedMirrorOptions,
@@ -61,7 +63,7 @@ export interface FastifyAIMirrorOptions extends ExtendedMirrorOptions {
   /** Optional hook invoked whenever a Markdown response is served. */
   onTransform?: (info: {
     url: string;
-    reason?: 'accept-header' | 'user-agent' | 'query-param';
+    reason?: 'accept-header' | 'user-agent' | 'query-param' | 'markdown-extension';
     matchedAgent?: string;
     cacheStatus: 'hit' | 'stale' | 'miss';
     estimatedTokens: number;
@@ -312,6 +314,13 @@ const fastifyAIMirrorPlugin: FastifyPluginAsync<FastifyAIMirrorOptions> = async 
       const etag = buildWeakEtag(result.semanticHash);
       reply.header('etag', etag);
 
+      if (options.headers?.contentSignal !== false) {
+        reply.header(
+          'content-signal',
+          formatContentSignal(options.headers?.contentSignal),
+        );
+      }
+
       if (llmsTxtUrl && options.headers?.emitLinkHeader !== false) {
         const existingLink = normalizeHeaderString(reply.getHeader('link'));
         reply.header(
@@ -397,3 +406,34 @@ const pluginWithMeta = Object.assign(fastifyAIMirrorPlugin, {
 });
 
 export const aiMirrorPlugin = pluginWithMeta;
+
+/**
+ * Helper for `Fastify({ rewriteUrl: createMarkdownRewriteUrl() })` that maps
+ * Vercel-style `.md` extension URLs (e.g. `GET /pricing.md`) onto the underlying
+ * HTML route while tagging the URL with `?__ai_mirror_md=1` or relying on
+ * `Accept: text/markdown` detection.
+ */
+export function createMarkdownRewriteUrl(options: { excludePrefixes?: string[] } = {}) {
+  const excluded = options.excludePrefixes ?? ['/api/', '/_ai-mirror/'];
+  return (req: { url?: string; headers?: Record<string, string | string[] | undefined> }): string => {
+    const raw = req.url ?? '/';
+    const qIdx = raw.indexOf('?');
+    const pathname = qIdx === -1 ? raw : raw.slice(0, qIdx);
+    if (
+      pathname.toLowerCase().endsWith('.md') &&
+      pathname.length > 3 &&
+      !excluded.some((prefix) => pathname.startsWith(prefix))
+    ) {
+      // Hint downstream detector so /pricing.md always renders Markdown even without Accept header
+      if (req.headers) {
+        const existing = req.headers.accept;
+        const acceptStr = Array.isArray(existing) ? existing.join(', ') : (existing ?? '');
+        if (!acceptStr.toLowerCase().includes('text/markdown')) {
+          req.headers.accept = acceptStr ? `text/markdown, ${acceptStr}` : 'text/markdown';
+        }
+      }
+      return stripMarkdownExtension(raw);
+    }
+    return raw;
+  };
+}

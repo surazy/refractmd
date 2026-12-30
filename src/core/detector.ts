@@ -207,6 +207,7 @@ export function detectAiClient(
 ): DetectionResult {
   const {
     checkAcceptHeader = true,
+    checkMarkdownExtension = true,
     requireHigherQuality = false,
     checkUserAgent = true,
     includeDefaultUserAgents = true,
@@ -226,6 +227,13 @@ export function detectAiClient(
       searchParams.get(queryOverride.param) === queryOverride.value
     ) {
       return { matched: true, reason: 'query-param' };
+    }
+    if (
+      checkMarkdownExtension &&
+      pathname.toLowerCase().endsWith('.md') &&
+      pathname.length > 3
+    ) {
+      return { matched: true, reason: 'markdown-extension' };
     }
   }
 

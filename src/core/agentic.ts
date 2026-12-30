@@ -471,6 +471,7 @@ export function parseFormAction(
     (el) => el.tag === 'h1' || el.tag === 'h2' || el.tag === 'h3' || el.tag === 'h4',
   );
   const title =
+    formEl.attrs['data-ai-action']?.trim() ||
     formEl.attrs['aria-label']?.trim() ||
     (legendEl ? normalizeInline(getTextContent(legendEl)) : '') ||
     (headingEl ? normalizeInline(getTextContent(headingEl)) : '') ||

@@ -4,7 +4,10 @@ import { parseArgs } from 'node:util';
 import {
   actionsToMcpTools,
   actionsToOpenApi,
+  actionsToWebMcp,
+  auditHtmlForAi,
   estimateTokens,
+  generateWebMcpScript,
   transformHtml,
 } from '../core/index';
 import { generateBuildMirror } from '../vite/index';
@@ -35,11 +38,14 @@ Usage:
   ai-mirror inspect <url-or-file> [options]   Preview Markdown twin, token savings, JSON-LD & actions
   ai-mirror openapi <url-or-file> [options]   Emit OpenAPI 3.1 JSON for detected form actions
   ai-mirror mcp <url-or-file> [options]       Emit MCP tool definitions JSON for detected form actions
+  ai-mirror webmcp <url-or-file> [options]    Emit W3C WebMCP descriptors (or --script for browser tag)
+  ai-mirror audit <url-or-file> [options]     Score a page 0-100 for AI-readiness & safety issues
   ai-mirror build <dir> [options]             Generate .md twins, llms.txt, llms-full.txt & actions.json
   ai-mirror crawl <url> [options]             Crawl a live site into .md files + manifests + robots.txt
 
 Options:
-  --json                 Output JSON summary (inspect)
+  --json                 Output JSON summary (inspect / audit)
+  --script               Emit inline browser <script> snippet (webmcp)
   --markdown             Print converted Markdown body (inspect)
   --frontmatter          Include YAML frontmatter (default: true for inspect)
   --minimal              Disable Agentic Markdown (equivalent to agentic: false)
@@ -55,7 +61,7 @@ Options:
   --help, -h             Show this help message
 `;
 
-async function loadInput(target: string): Promise<{ html: string; baseUrl?: string }> {
+async function loadInput(target: string): Promise<{ html: string; baseUrl?: string; headers?: Headers }> {
   if (target.startsWith('http://') || target.startsWith('https://')) {
     const res = await fetch(target, {
       headers: {
@@ -67,7 +73,7 @@ async function loadInput(target: string): Promise<{ html: string; baseUrl?: stri
       throw new Error(`Failed to fetch ${target}: HTTP ${res.status} ${res.statusText}`);
     }
     const html = await res.text();
-    return { html, baseUrl: res.url || target };
+    return { html, baseUrl: res.url || target, headers: res.headers };
   }
 
   const absPath = path.resolve(target);
@@ -135,6 +141,7 @@ export async function runCli(argv: string[]): Promise<number> {
     options: {
       help: { type: 'boolean', short: 'h', default: false },
       json: { type: 'boolean', default: false },
+      script: { type: 'boolean', default: false },
       markdown: { type: 'boolean', default: false },
       frontmatter: { type: 'boolean', default: true },
       minimal: { type: 'boolean', default: false },
@@ -229,6 +236,48 @@ export async function runCli(argv: string[]): Promise<number> {
     });
     const tools = actionsToMcpTools(result.actions ?? []);
     process.stdout.write(`${JSON.stringify({ tools }, null, 2)}\n`);
+    return 0;
+  }
+
+  if (command === 'webmcp') {
+    const input = await loadInput(target);
+    const result = transformHtml(input.html, {
+      agentic: true,
+      baseUrl: values['base-url'] ?? input.baseUrl,
+    });
+    if (values.script) {
+      const snippet = generateWebMcpScript(result.actions ?? []);
+      process.stdout.write(snippet ? `<script>${snippet}</script>\n` : '\n');
+    } else {
+      const tools = actionsToWebMcp(result.actions ?? []);
+      process.stdout.write(`${JSON.stringify({ tools }, null, 2)}\n`);
+    }
+    return 0;
+  }
+
+  if (command === 'audit') {
+    const input = await loadInput(target);
+    const report = auditHtmlForAi(input.html, {
+      headers: input.headers,
+      baseUrl: values['base-url'] ?? input.baseUrl,
+    });
+    if (values.json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      return 0;
+    }
+    const lines = [
+      `AI-Readiness Score: ${report.score}/100 (Grade ${report.grade})`,
+      `Token Savings:      ${report.metrics.tokenSavingsPercent}%`,
+      `JSON-LD Schemas:    ${report.metrics.jsonLdCount}`,
+      `Form Actions:       ${report.metrics.actionsCount}`,
+      '',
+      ...report.checks.map(
+        (c) =>
+          `[${c.passed ? 'PASS' : 'WARN'}] ${c.label} (${c.points}/${c.maxPoints})` +
+          (c.recommendation ? `\n       -> ${c.recommendation}` : ''),
+      ),
+    ];
+    process.stdout.write(`${lines.join('\n')}\n`);
     return 0;
   }
 

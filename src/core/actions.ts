@@ -316,3 +316,83 @@ export function generateActionsManifest(
     mcpTools: actionsToMcpTools(allActions),
   };
 }
+
+/**
+ * Tool descriptor aligned with the W3C WebMCP (`navigator.modelContext.registerTool`)
+ * specification for in-browser AI agent invocation.
+ */
+export interface WebMcpToolDescriptor {
+  name: string;
+  description: string;
+  inputSchema: {
+    type: 'object';
+    properties: Record<string, OpenApiSchema>;
+    required?: string[];
+  };
+  annotations: {
+    readOnlyHint: boolean;
+    destructiveHint: boolean;
+    idempotentHint: boolean;
+  };
+  method: string;
+  endpoint: string;
+  contentType: string;
+  selector?: string;
+}
+
+/**
+ * Convert detected {@link AgentAction} entries into W3C WebMCP tool descriptors
+ * with inferred read-only / destructive / idempotent hints.
+ */
+export function actionsToWebMcp(actions: AgentAction[]): WebMcpToolDescriptor[] {
+  const seen = new Set<string>();
+  const descriptors: WebMcpToolDescriptor[] = [];
+
+  for (const action of actions) {
+    const base = sanitizeIdentifier(action.title, `${action.method.toLowerCase()}_action`);
+    const name = uniqueName(base, seen);
+    const properties: Record<string, OpenApiSchema> = {};
+    const required: string[] = [];
+
+    for (const param of action.parameters) {
+      properties[param.name] = parameterToSchema(param);
+      if (param.required) required.push(param.name);
+    }
+
+    const upper = action.method.toUpperCase();
+    descriptors.push({
+      name,
+      description: `${action.title} (${upper} ${action.endpoint})`,
+      inputSchema: {
+        type: 'object',
+        properties,
+        ...(required.length > 0 ? { required } : {}),
+      },
+      annotations: {
+        readOnlyHint: upper === 'GET' || upper === 'HEAD',
+        destructiveHint: upper === 'DELETE',
+        idempotentHint: upper === 'GET' || upper === 'HEAD' || upper === 'PUT' || upper === 'DELETE',
+      },
+      method: upper,
+      endpoint: action.endpoint,
+      contentType: action.contentType,
+      ...(action.selector ? { selector: action.selector } : {}),
+    });
+  }
+
+  return descriptors;
+}
+
+/**
+ * Generate a lightweight, zero-dependency inline browser script that registers
+ * discovered actions via the W3C WebMCP API (`navigator.modelContext.registerTool`)
+ * when available in the user's browser.
+ */
+export function generateWebMcpScript(actions: AgentAction[]): string {
+  const descriptors = actionsToWebMcp(actions);
+  if (descriptors.length === 0) return '';
+
+  // Safely escape closing script tags inside JSON payload
+  const json = JSON.stringify(descriptors).replace(/<\/script/gi, '<\\/script');
+  return `(function(){if(typeof navigator==='undefined'||!navigator.modelContext||typeof navigator.modelContext.registerTool!=='function')return;var tools=${json};tools.forEach(function(t){try{navigator.modelContext.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:t.annotations,execute:async function(args){var isGet=t.method==='GET'||t.method==='HEAD';var url=t.endpoint;if(isGet&&args){var q=new URLSearchParams(args).toString();if(q)url+=(url.indexOf('?')===-1?'?':'&')+q;}var res=await fetch(url,{method:t.method,headers:isGet?undefined:{'content-type':t.contentType},body:isGet?undefined:(t.contentType.indexOf('urlencoded')!==-1?new URLSearchParams(args||{}).toString():JSON.stringify(args||{}))});return await res.text();}});}catch(_){}});})();`;
+}

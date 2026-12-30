@@ -1,5 +1,5 @@
 import { escapeHtmlAttribute } from './entities';
-import type { HeaderInjectionOptions } from './types';
+import type { ContentSignalPolicy, HeaderInjectionOptions } from './types';
 
 /**
  * Append a header token (default `Accept`) to an HTTP `Vary` header value
@@ -255,6 +255,65 @@ export function matchesIfNoneMatch(
 }
 
 /**
+ * Format a Cloudflare Content-Signal usage policy header string.
+ * @example formatContentSignal({ aiTrain: false, search: true, aiInput: true })
+ * // => "ai-train=no, search=yes, ai-input=yes"
+ */
+export function formatContentSignal(
+  policy: ContentSignalPolicy | string = {},
+): string {
+  if (typeof policy === 'string') {
+    return policy.trim();
+  }
+  const aiTrain = policy.aiTrain === false ? 'no' : 'yes';
+  const search = policy.search === false ? 'no' : 'yes';
+  const aiInput = policy.aiInput === false ? 'no' : 'yes';
+  return `ai-train=${aiTrain}, search=${search}, ai-input=${aiInput}`;
+}
+
+/**
+ * Strip a trailing `.md` twin extension back to its HTML route pathname.
+ * @example stripMarkdownExtension('/pricing.md') // => '/pricing'
+ * @example stripMarkdownExtension('/index.md') // => '/'
+ * @example stripMarkdownExtension('/docs/intro/index.md') // => '/docs/intro/'
+ */
+export function stripMarkdownExtension(urlOrPath: string): string {
+  let pathname = urlOrPath;
+  let search = '';
+  let origin = '';
+
+  if (urlOrPath.startsWith('http://') || urlOrPath.startsWith('https://')) {
+    try {
+      const parsed = new URL(urlOrPath);
+      origin = parsed.origin;
+      pathname = parsed.pathname;
+      search = parsed.search;
+    } catch {
+      return urlOrPath;
+    }
+  } else {
+    const qIdx = urlOrPath.indexOf('?');
+    if (qIdx !== -1) {
+      pathname = urlOrPath.slice(0, qIdx);
+      search = urlOrPath.slice(qIdx);
+    }
+  }
+
+  if (!pathname.toLowerCase().endsWith('.md')) {
+    return urlOrPath;
+  }
+
+  let stripped = pathname.slice(0, -3);
+  if (stripped === '' || stripped === '/index') {
+    stripped = '/';
+  } else if (stripped.endsWith('/index')) {
+    stripped = stripped.slice(0, -5) || '/';
+  }
+
+  return `${origin}${stripped}${search}`;
+}
+
+/**
  * Build standard HTTP response headers for a transformed Markdown response.
  */
 export function buildMarkdownResponseHeaders(
@@ -265,6 +324,7 @@ export function buildMarkdownResponseHeaders(
     llmsTxtUrl?: string;
     etag?: string;
     truncated?: boolean;
+    contentSignal?: ContentSignalPolicy | string | false;
   },
 ): Headers {
   const headers = existing ? new Headers(existing) : new Headers();
@@ -286,6 +346,9 @@ export function buildMarkdownResponseHeaders(
   }
   if (meta?.truncated) {
     headers.set('x-markdown-truncated', '1');
+  }
+  if (meta?.contentSignal !== false && meta?.contentSignal !== undefined) {
+    headers.set('content-signal', formatContentSignal(meta.contentSignal));
   }
   if (meta?.llmsTxtUrl) {
     headers.set(

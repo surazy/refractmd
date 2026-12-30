@@ -4,6 +4,7 @@ import {
   appendVaryHeader,
   createMirror,
   deriveMarkdownUrl,
+  formatContentSignal,
   generateActionsManifest,
   generateLlmsFullTxt,
   generateLlmsTxt,
@@ -226,6 +227,12 @@ export function createExpressAIMirror(
         res.setHeader('content-type', 'text/markdown; charset=utf-8');
         res.setHeader('content-length', Buffer.byteLength(result.markdown, 'utf8'));
         res.removeHeader('etag');
+        if (options.headers?.contentSignal !== false) {
+          res.setHeader(
+            'content-signal',
+            formatContentSignal(options.headers?.contentSignal),
+          );
+        }
 
         if (llmsTxtUrl && options.headers?.emitLinkHeader !== false) {
           res.setHeader(

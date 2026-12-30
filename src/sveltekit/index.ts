@@ -88,6 +88,7 @@ export function createSvelteKitAIMirror(
         llmsTxtUrl: options.headers?.llmsTxtUrl,
         etag,
         truncated: result.truncated,
+        contentSignal: options.headers?.contentSignal ?? {},
       });
 
       if (matchesIfNoneMatch(event.request.headers.get('if-none-match'), etag)) {

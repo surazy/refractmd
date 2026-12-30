@@ -4,7 +4,7 @@ export interface TelemetryEvent {
   timestamp: number;
   url: string;
   matched: boolean;
-  reason?: 'accept-header' | 'user-agent' | 'query-param';
+  reason?: 'accept-header' | 'user-agent' | 'query-param' | 'markdown-extension';
   agent?: string;
   cacheStatus?: CacheStatus;
   notModified?: boolean;

@@ -1,6 +1,12 @@
 import { applyTokenBudget } from './budget';
 import { fastHash } from './cache';
 import {
+  detectPromptInjections,
+  isVisuallyHiddenStyle,
+  redactSecrets,
+  stripInvisibleChars,
+} from './safety';
+import {
   countLinks,
   extractJsonLdSchemas,
   inferAuthRequired,
@@ -140,6 +146,9 @@ interface ResolvedTransformConfig {
   mapForms: boolean;
   injectSelectors: boolean;
   extendedFrontmatter: boolean;
+  sanitizePromptInjection: boolean;
+  redactSecrets: boolean;
+  redactEmails: boolean;
   bulletListMarker: '-' | '*' | '+';
   codeFence: '```' | '~~~';
   prettyTables: boolean;
@@ -155,6 +164,7 @@ interface RenderContext {
   selectors: SelectorRegistry;
   actions: AgentAction[];
   labelMap: Map<string, string>;
+  redactions: number;
 }
 
 function buildConfig(options: TransformOptions = {}): ResolvedTransformConfig {
@@ -196,6 +206,9 @@ function buildConfig(options: TransformOptions = {}): ResolvedTransformConfig {
     mapForms,
     injectSelectors,
     extendedFrontmatter,
+    sanitizePromptInjection: options.sanitizePromptInjection ?? true,
+    redactSecrets: options.redactSecrets ?? true,
+    redactEmails: options.redactEmails ?? false,
     bulletListMarker: options.bulletListMarker ?? '-',
     codeFence: options.codeFence ?? '```',
     prettyTables: options.prettyTables ?? true,
@@ -257,8 +270,11 @@ function extractMetadata(root: HtmlElementNode): DocumentMetadata {
   return metadata;
 }
 
-function isHiddenByStyle(style: string | undefined): boolean {
+function isHiddenByStyle(style: string | undefined, sanitize: boolean): boolean {
   if (!style) return false;
+  if (sanitize) {
+    return isVisuallyHiddenStyle(style);
+  }
   const normalized = style.toLowerCase();
   return (
     /(?:^|;)\s*display\s*:\s*none\b/.test(normalized) ||
@@ -267,12 +283,20 @@ function isHiddenByStyle(style: string | undefined): boolean {
 }
 
 function isNoiseElement(el: HtmlElementNode, config: ResolvedTransformConfig): boolean {
+  // Author-supplied declarative directives always win over heuristics
+  if ('data-ai-ignore' in el.attrs || 'data-ai-exclude' in el.attrs) {
+    return true;
+  }
+  if ('data-ai-keep' in el.attrs || 'data-ai-include' in el.attrs) {
+    return false;
+  }
+
   if (config.removeTags.has(el.tag)) {
     return true;
   }
 
   if (!config.aggressiveNoiseReduction) {
-    return false;
+    return config.sanitizePromptInjection && isVisuallyHiddenStyle(el.attrs.style);
   }
 
   // Never strip root structural containers by accident
@@ -282,7 +306,7 @@ function isNoiseElement(el: HtmlElementNode, config: ResolvedTransformConfig): b
 
   if ('hidden' in el.attrs) return true;
   if ((el.attrs['aria-hidden'] ?? '').toLowerCase() === 'true') return true;
-  if (isHiddenByStyle(el.attrs.style)) return true;
+  if (isHiddenByStyle(el.attrs.style, config.sanitizePromptInjection)) return true;
 
   const role = (el.attrs.role ?? '').toLowerCase().trim();
   if (role && NOISE_ROLES.has(role)) return true;
@@ -714,6 +738,17 @@ function renderNode(node: HtmlNode, ctx: RenderContext): string {
     return '';
   }
 
+  if ('data-ai-redact' in node.attrs || 'data-ai-sensitive' in node.attrs) {
+    ctx.redactions++;
+    return '[REDACTED]';
+  }
+
+  const aiSummary = node.attrs['data-ai-summary']?.trim();
+  if (aiSummary) {
+    const inner = renderChildren(node, ctx);
+    return `\n\n> **Summary:** ${aiSummary}\n\n${inner}`;
+  }
+
   const tag = node.tag;
 
   // Headings h1-h6
@@ -1129,9 +1164,25 @@ export function transformHtml(
     selectors: new SelectorRegistry(),
     actions: [],
     labelMap: config.mapForms ? buildDocumentLabelMap(root) : new Map(),
+    redactions: 0,
   };
 
   let markdown = cleanupBlocks(renderNode(contentRoot, ctx));
+
+  if (config.sanitizePromptInjection) {
+    markdown = stripInvisibleChars(markdown).text;
+  }
+
+  let totalRedactions = ctx.redactions;
+  if (config.redactSecrets) {
+    const redacted = redactSecrets(markdown, { redactEmails: config.redactEmails });
+    markdown = redacted.text;
+    totalRedactions += redacted.redactions;
+  }
+
+  const securityWarnings = config.sanitizePromptInjection
+    ? detectPromptInjections(markdown)
+    : [];
 
   if (
     config.prependTitleIfMissingH1 &&
@@ -1154,6 +1205,8 @@ export function transformHtml(
           actions: ctx.actions.map((a) => `${a.method} ${a.endpoint}`),
           linksCount: countLinks(root, config.baseUrl ?? metadata.canonicalUrl),
           contentType: inferContentType(metadata, jsonLd, contentRoot, ctx.actions),
+          ...(securityWarnings.length > 0 ? { securityWarnings } : {}),
+          ...(totalRedactions > 0 ? { redactions: totalRedactions } : {}),
         }
       : undefined;
 

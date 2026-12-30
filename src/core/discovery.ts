@@ -1,6 +1,7 @@
 import { decodeHtmlEntities } from './entities';
+import { formatContentSignal } from './headers';
 import { inferSectionFromPath } from './llms';
-import type { LlmsConfig, LlmsPageEntry } from './types';
+import type { ContentSignalPolicy, LlmsConfig, LlmsPageEntry } from './types';
 
 export interface RobotsTxtOptions {
   /** Site origin URL (e.g. `'https://example.com'`). */
@@ -19,11 +20,13 @@ export interface RobotsTxtOptions {
   disallowAiBots?: string[];
   /** Paths disallowed for all crawlers (e.g. `['/api/', '/admin/']`). */
   disallowPaths?: string[];
+  /** Optional Cloudflare Content-Signal directive (e.g. `{ aiTrain: false, search: true, aiInput: true }`). */
+  contentSignal?: ContentSignalPolicy | string | false;
 }
 
 /**
  * Generate an AI-aware `robots.txt` pointing crawlers to `/llms.txt`,
- * `/llms-full.txt`, `/actions.json`, and `/sitemap.xml`.
+ * `/llms-full.txt`, `/actions.json`, `/sitemap.xml`, and optional `Content-Signal`.
  */
 export function generateRobotsTxt(options: RobotsTxtOptions): string {
   const origin = options.siteUrl.replace(/\/+$/, '');
@@ -41,6 +44,13 @@ export function generateRobotsTxt(options: RobotsTxtOptions): string {
   lines.push('');
 
   lines.push('User-agent: *');
+  const signal =
+    options.contentSignal !== undefined && options.contentSignal !== false
+      ? formatContentSignal(options.contentSignal)
+      : undefined;
+  if (signal) {
+    lines.push(`Content-Signal: ${signal}`);
+  }
   if (options.disallowPaths && options.disallowPaths.length > 0) {
     for (const p of options.disallowPaths) {
       lines.push(`Disallow: ${p}`);

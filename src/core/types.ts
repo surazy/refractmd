@@ -13,11 +13,24 @@ export interface DetectionResult {
   /** Whether the request should be served as Markdown. */
   matched: boolean;
   /** Signal that triggered the match, if any. */
-  reason?: 'accept-header' | 'user-agent' | 'query-param';
+  reason?: 'accept-header' | 'user-agent' | 'query-param' | 'markdown-extension';
   /** The specific User-Agent pattern that matched, if `reason === 'user-agent'`. */
   matchedAgent?: string;
   /** Result of optional `verifyBot` verification when a bot User-Agent matched. */
   verified?: boolean;
+}
+
+/**
+ * Content-Signal usage policy aligned with Cloudflare's Content Signals framework
+ * (e.g. `Content-Signal: ai-train=yes, search=yes, ai-input=yes`).
+ */
+export interface ContentSignalPolicy {
+  /** Allow using content for AI model training. @default true */
+  aiTrain?: boolean;
+  /** Allow using content in search results/snippets. @default true */
+  search?: boolean;
+  /** Allow using content as live AI input / agentic grounding. @default true */
+  aiInput?: boolean;
 }
 
 /**
@@ -29,6 +42,12 @@ export interface DetectorOptions {
    * @default true
    */
   checkAcceptHeader?: boolean;
+  /**
+   * Match requests ending with a `.md` URL extension (Vercel-style twin routing,
+   * e.g. `/pricing.md` or `/docs/guide.md`).
+   * @default true
+   */
+  checkMarkdownExtension?: boolean;
   /**
    * When true, only match `Accept: text/markdown` if its quality score `q`
    * is greater than or equal to the quality score of `text/html` (when both are present).
@@ -134,6 +153,10 @@ export interface AgentMetadata {
   actions: string[];
   linksCount: LinksCount;
   contentType: string;
+  /** Security/prompt-injection warnings detected during conversion. */
+  securityWarnings?: string[];
+  /** Number of secret/PII redactions performed when `redactSecrets` is enabled. */
+  redactions?: number;
 }
 
 /**
@@ -257,6 +280,24 @@ export interface TransformOptions {
    * truncating lower-priority body prose.
    */
   maxTokens?: number;
+  /**
+   * Strip invisible zero-width/bidi characters, drop visually hidden text styles
+   * (`opacity:0`, `font-size:0`, `color:transparent`), and flag likely prompt-injection
+   * patterns in `agentMetadata.securityWarnings`.
+   * @default true
+   */
+  sanitizePromptInjection?: boolean;
+  /**
+   * Redact high-confidence secrets/API keys (OpenAI/Stripe, GitHub, AWS, Google, Bearer)
+   * and elements annotated with `data-ai-redact` / `data-ai-sensitive`.
+   * @default true
+   */
+  redactSecrets?: boolean;
+  /**
+   * Also redact email addresses when `redactSecrets` is enabled.
+   * @default false
+   */
+  redactEmails?: boolean;
 }
 
 /**
@@ -359,6 +400,12 @@ export interface HeaderInjectionOptions {
    * @default true
    */
   emitLinkHeader?: boolean;
+  /**
+   * Cloudflare Content-Signal usage policy emitted as `Content-Signal` HTTP header
+   * (e.g. `{ aiTrain: false, search: true, aiInput: true }`).
+   * Pass `false` to omit.
+   */
+  contentSignal?: ContentSignalPolicy | string | false;
 }
 
 /**

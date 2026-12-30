@@ -50,9 +50,22 @@ export {
 } from './telemetry';
 export { matchRouteRule, type RouteRule } from './rules';
 export {
+  detectPromptInjections,
+  isVisuallyHiddenStyle,
+  redactSecrets,
+  stripInvisibleChars,
+} from './safety';
+export {
+  auditHtmlForAi,
+  type AiReadinessReport,
+  type AuditCheck,
+} from './audit';
+export {
   actionsToMcpTools,
   actionsToOpenApi,
+  actionsToWebMcp,
   generateActionsManifest,
+  generateWebMcpScript,
   type ActionsManifest,
   type ActionsManifestConfig,
   type ActionsManifestPage,
@@ -62,6 +75,7 @@ export {
   type OpenApiOptions,
   type OpenApiParameter,
   type OpenApiSchema,
+  type WebMcpToolDescriptor,
 } from './actions';
 export {
   countLinks,
@@ -89,8 +103,10 @@ export {
   buildMarkdownResponseHeaders,
   buildWeakEtag,
   deriveMarkdownUrl,
+  formatContentSignal,
   injectMarkdownLink,
   matchesIfNoneMatch,
+  stripMarkdownExtension,
 } from './headers';
 export {
   generateLlmsFullTxt,

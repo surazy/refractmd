@@ -97,6 +97,7 @@ export function createHonoAIMirror(
         estimatedTokens: debugHeaders ? result.estimatedTokens : undefined,
         cacheStatus: debugHeaders ? result.cacheStatus : undefined,
         llmsTxtUrl: options.headers?.llmsTxtUrl,
+        contentSignal: options.headers?.contentSignal ?? {},
       });
       c.res = new Response(method === 'HEAD' ? null : result.markdown, {
         status: 200,

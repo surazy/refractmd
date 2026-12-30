@@ -132,9 +132,14 @@ const manifest = generateActionsManifest({
 npx ai-mirror inspect https://example.com/pricing --markdown --max-tokens 400
 npx ai-mirror inspect ./dist/index.html --json
 
-# Export detected actions as OpenAPI 3.1 or MCP tool definitions
+# Export detected actions as OpenAPI 3.1, MCP, or W3C WebMCP
 npx ai-mirror openapi ./dist/pricing.html
 npx ai-mirror mcp ./dist/pricing.html
+npx ai-mirror webmcp ./dist/pricing.html --script
+
+# Score a page 0-100 for AI-readiness & safety issues
+npx ai-mirror audit https://example.com/pricing
+npx ai-mirror audit ./dist/index.html --json
 
 # Mirror a static build folder (emits .md twins, llms.txt, llms-full.txt, actions.json)
 npx ai-mirror build ./dist --title "My Docs" --url https://example.com
@@ -142,6 +147,19 @@ npx ai-mirror build ./dist --title "My Docs" --url https://example.com
 # Crawl a live origin (seeds from sitemap.xml, emits .md + llms + actions + openapi + robots.txt)
 npx ai-mirror crawl https://example.com --out ./mirror --max-pages 50 --delay 150
 ```
+
+## Standards, Author Directives & Safety
+
+- **Cloudflare `Content-Signal` header**: emitted on Markdown responses by default (`ai-train=yes, search=yes, ai-input=yes`); customize via `headers: { contentSignal: { aiTrain: false, search: true, aiInput: true } }` or disable with `false`. Also supported in `generateRobotsTxt()`.
+- **`.md` URL extension routing**: `detectAiClient()` matches `.md` twin paths (`GET /pricing.md` → `reason: 'markdown-extension'`). Cloudflare Workers auto-rewrites `.md` to the HTML origin; Fastify exports `createMarkdownRewriteUrl()` for `Fastify({ rewriteUrl })`.
+- **W3C WebMCP export**: `actionsToWebMcp(actions)` emits `navigator.modelContext.registerTool` descriptors with `readOnlyHint` / `destructiveHint` / `idempotentHint`; `generateWebMcpScript(actions)` produces an inline zero-dep browser registration snippet.
+- **Declarative HTML directives**:
+  - `data-ai-ignore` / `data-ai-exclude` — always drop element & descendants
+  - `data-ai-keep` / `data-ai-include` — always preserve element even inside `<footer>`, `<aside>`, or noise classes
+  - `data-ai-redact` / `data-ai-sensitive` — replace content with `[REDACTED]`
+  - `data-ai-summary="..."` — emit a `> **Summary:** ...` callout
+  - `data-ai-action="..."` — override a form's Action Block title
+- **Prompt-injection & secret defenses** (on by default): strips invisible zero-width/bidi characters (`\u200B`–`\u200F`, `\u202A`–`\u202E`, `\u2060`–`\u206F`, `\uFEFF`), drops visually hidden text styles (`opacity: 0`, `font-size: 0`, `color: transparent`, `text-indent: -999px`), flags injection phrases in `agentMetadata.securityWarnings`, and redacts common API key patterns (`sk-...`, `ghp_...`, `AKIA...`, `AIza...`, `Bearer ...`). Set `redactEmails: true` to mask emails too.
 
 ## Framework Quick Starts
 

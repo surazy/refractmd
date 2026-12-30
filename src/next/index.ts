@@ -107,6 +107,7 @@ export async function transformResponseToMarkdown(
     estimatedTokens: debugHeaders ? result.estimatedTokens : undefined,
     cacheStatus: debugHeaders ? result.cacheStatus : undefined,
     llmsTxtUrl: options.headers?.llmsTxtUrl,
+    contentSignal: options.headers?.contentSignal ?? {},
   });
 
   return new Response(method === 'HEAD' ? null : result.markdown, {

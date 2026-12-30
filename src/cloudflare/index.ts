@@ -8,6 +8,7 @@ import {
   generateLlmsFullTxt,
   generateLlmsTxt,
   HtmlSizeLimitError,
+  stripMarkdownExtension,
   type ActionsManifestConfig,
   type AIMirror,
   type LlmsConfig,
@@ -112,7 +113,16 @@ export function createCloudflareWorker<Env = unknown, Ctx = unknown>(
         );
       }
 
-      const response = await upstream(request, env, ctx);
+      const detection = await mirror.detectAsync(request.headers, request.url);
+      const isMdExt = detection.reason === 'markdown-extension';
+      const upstreamRequest = isMdExt
+        ? new Request(stripMarkdownExtension(request.url), {
+            method: request.method,
+            headers: request.headers,
+          })
+        : request;
+
+      const response = await upstream(upstreamRequest, env, ctx);
       if ((method !== 'GET' && method !== 'HEAD') || response.status !== 200) {
         return response;
       }
@@ -122,7 +132,6 @@ export function createCloudflareWorker<Env = unknown, Ctx = unknown>(
         return response;
       }
 
-      const detection = mirror.detect(request.headers, request.url);
       if (!detection.matched) {
         const headers = new Headers(response.headers);
         applyVaryAndLinkHeaders(headers, {
@@ -154,11 +163,13 @@ export function createCloudflareWorker<Env = unknown, Ctx = unknown>(
 
       const html = await response.text();
       try {
-        const result = mirror.convert(request.url, html);
+        const result = mirror.convert(upstreamRequest.url, html);
         const headers = buildMarkdownResponseHeaders(response.headers, {
           estimatedTokens: debugHeaders ? result.estimatedTokens : undefined,
           cacheStatus: debugHeaders ? result.cacheStatus : undefined,
           llmsTxtUrl,
+          contentSignal: options.headers?.contentSignal ?? {},
+          truncated: result.truncated,
         });
         return new Response(method === 'HEAD' ? null : result.markdown, {
           status: 200,
