@@ -1,5 +1,11 @@
 # refractmd
 
+[![npm version](https://img.shields.io/npm/v/refractmd?color=0b6e69)](https://www.npmjs.com/package/refractmd)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0b6e69)](https://github.com/surazy/refractmd/blob/main/LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-0b6e69)](https://www.npmjs.com/package/refractmd)
+[![Docs](https://img.shields.io/badge/docs-surazy.github.io%2Frefractmd-0b6e69)](https://surazy.github.io/refractmd/)
+[![CI](https://github.com/surazy/refractmd/actions/workflows/ci.yml/badge.svg)](https://github.com/surazy/refractmd/actions/workflows/ci.yml)
+
 Lightweight, **zero-runtime-dependency** TypeScript library that serves AI-friendly **Agentic Markdown** twins of websites via content negotiation (`Accept: text/markdown` and known AI User-Agents) and generates `/llms.txt`, `/llms-full.txt`, `/actions.json`, **OpenAPI 3.1**, and **MCP tool definitions**.
 
 - Pure TypeScript, dual **ESM + CJS** build via `tsup`
@@ -7,7 +13,7 @@ Lightweight, **zero-runtime-dependency** TypeScript library that serves AI-frien
 - Edge-runtime compatible (`core`, `next`, `hono`, `cloudflare` contain zero `node:*` imports)
 - Built-in CLI (`npx refractmd`) for inspecting pages, exporting OpenAPI/MCP, and building static mirrors
 - Security safeguards: `maxHtmlBytes` (default 5 MiB), `maxDepth` (default 256), JSON-LD prototype stripping & `</script>` escaping
-- Documentation: [surazy.github.io/refractmd](https://surazy.github.io/refractmd/) (source: [`docs/index.html`](./docs/index.html))
+- Documentation: [surazy.github.io/refractmd](https://surazy.github.io/refractmd/) ([Markdown twin](https://surazy.github.io/refractmd/index.md) · [source](https://github.com/surazy/refractmd/blob/main/docs/index.html))
 
 ## Installation
 
@@ -214,7 +220,7 @@ export default createCloudflareWorker((request) => fetch(request), {
 
 ### Next.js (`refractmd/next`)
 
-See [`examples/next/`](./examples/next/) for Edge middleware, internal transform route, `/llms.txt`, and `/llms-full.txt`.
+See [`examples/next/`](https://github.com/surazy/refractmd/tree/main/examples/next) for Edge middleware, internal transform route, `/llms.txt`, and `/llms-full.txt`.
 
 ### Vite (`refractmd/vite`)
 

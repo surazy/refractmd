@@ -36,7 +36,14 @@
     "vite",
     "astro",
     "sveltekit",
-    "nuxt"
+    "nuxt",
+    "webmcp",
+    "robots-txt",
+    "llms-full-txt",
+    "json-ld",
+    "seo",
+    "ai-seo",
+    "geo"
   ],
   "bin": {
     "refractmd": "dist/cli/index.js"
