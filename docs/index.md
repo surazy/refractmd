@@ -27,7 +27,7 @@ links_count:
       "@type": "SoftwareSourceCode",
       "@id": "https://surazy.github.io/refractmd/#software",
       "name": "refractmd",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Lightweight, zero-runtime-dependency TypeScript library that serves AI-friendly Agentic Markdown twins of websites via HTTP content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, robots.txt, OpenAPI 3.1, MCP servers, and W3C WebMCP descriptors.",
       "url": "https://surazy.github.io/refractmd/",
       "codeRepository": "https://github.com/surazy/refractmd",

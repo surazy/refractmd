@@ -10,5 +10,5 @@
 
 ## Links
 
-- [npm Package](https://www.npmjs.com/package/refractmd): Install refractmd@0.1.0 with zero runtime dependencies.
+- [npm Package](https://www.npmjs.com/package/refractmd): Install refractmd@0.2.0 with zero runtime dependencies.
 - [GitHub Repository](https://github.com/surazy/refractmd): Source code, issues, CI, and MIT license.

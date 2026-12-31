@@ -2,6 +2,18 @@
 
 All notable changes to `refractmd` are documented in this file.
 
+## [0.2.0] - 2026-12-31
+
+### Added
+- **AI SEO / GEO Toolkit (`refractmd/core`)** (Edge-native, zero runtime dependencies):
+  - `auditAiSeo()` — 100-point audit across Discovery (25), Schema & Entities (25), Citability & AEO (30), and Technical & Multimodal (20), returning prioritized recommendations and ready-to-paste `fixSnippet` HTML.
+  - `extractFaqPairs()` — extracts Q&A pairs from `<details>/<summary>`, `<dt>/<dd>`, and question-style headings (`<h2>`–`<h4>`) with deduplication.
+  - `generateJsonLdFromHtml()` & `renderJsonLdScript()` — auto-synthesizes Schema.org `@graph` (`WebSite`, `TechArticle`/`Article`, and `FAQPage`) with safe `</script` escaping.
+  - `generateSitemapXml()` — generates valid XML `<urlset>` with optional `includeMarkdownTwins: true` for parallel `.md` URLs.
+  - `injectAiSeoHead()` — idempotently injects missing canonical, robots, Open Graph, Twitter Card, `llms.txt`, `text/markdown` alternate, and JSON-LD tags.
+- **CLI**: `refractmd seo <url|file>` command with `--json`, `--fix`, `--schema`, `--faq`, and `--min-score <n>` CI gate.
+- **Docs & SEO**: redesigned GitHub Pages site (`surazy.github.io/refractmd`), `og-image.png`, JSON-LD `@graph`, visible `#faq`, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `index.md`, `actions.json`, README badges/links/License section, and expanded npm keywords.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

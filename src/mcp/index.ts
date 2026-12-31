@@ -13,7 +13,7 @@ import {
 export interface McpServerOptions extends MirrorOptions {
   /** Server name advertised in MCP `initialize`. @default 'refractmd-mcp' */
   name?: string;
-  /** Server version advertised in MCP `initialize`. @default '0.1.0' */
+  /** Server version advertised in MCP `initialize`. @default '0.2.0' */
   version?: string;
   /** Optional pre-configured {@link RefractMD} instance. */
   mirror?: RefractMD;
@@ -121,7 +121,7 @@ async function resolveLlms(options: McpServerOptions): Promise<LlmsConfig | unde
 export function createMcpServer(options: McpServerOptions = {}): RefractMDMcpServer {
   const mirror = options.mirror ?? createMirror(options);
   const name = options.name ?? 'refractmd-mcp';
-  const version = options.version ?? '0.1.0';
+  const version = options.version ?? '0.2.0';
   const fetcher =
     options.fetcher ??
     (async (url: string) => {
