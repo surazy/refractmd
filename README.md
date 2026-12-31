@@ -148,11 +148,58 @@ npx refractmd webmcp ./dist/pricing.html --script
 npx refractmd audit https://example.com/pricing
 npx refractmd audit ./dist/index.html --json
 
+# Run 100-point AI SEO / GEO audit, emit <head> fixes, Schema.org JSON-LD, or FAQPage schema
+npx refractmd seo https://example.com/pricing
+npx refractmd seo ./dist/index.html --fix --url https://example.com/
+npx refractmd seo ./dist/index.html --schema --url https://example.com/
+npx refractmd seo ./dist/index.html --faq
+npx refractmd seo ./dist/index.html --min-score 80 # CI gate
+
 # Mirror a static build folder (emits .md twins, llms.txt, llms-full.txt, actions.json)
 npx refractmd build ./dist --title "My Docs" --url https://example.com
 
 # Crawl a live origin (seeds from sitemap.xml, emits .md + llms + actions + openapi + robots.txt)
 npx refractmd crawl https://example.com --out ./mirror --max-pages 50 --delay 150
+```
+
+## AI SEO / GEO Toolkit (`refractmd/core`)
+
+Optimize pages for citations across ChatGPT, Claude, Perplexity, and Google AI Overviews with zero runtime dependencies (Edge-compatible):
+
+```ts
+import {
+  auditAiSeo,
+  extractFaqPairs,
+  generateJsonLdFromHtml,
+  generateSitemapXml,
+  injectAiSeoHead,
+} from 'refractmd/core';
+
+// 100-point audit across discovery, schema, citability & technical readiness
+const report = auditAiSeo(html, {
+  baseUrl: 'https://example.com/pricing',
+  siteName: 'Acme',
+  image: 'https://example.com/og.png',
+  headers: response.headers,
+});
+// -> { score, grade, categories, checks, schemaTypes, missingSchemaFields, faqPairs, recommendations, fixSnippet }
+
+// Auto-synthesize Schema.org JSON-LD @graph (WebSite + TechArticle/Article + FAQPage)
+const jsonLd = generateJsonLdFromHtml(html, { url: 'https://example.com/pricing' });
+const faqs = extractFaqPairs(html);
+
+// Idempotently inject missing canonical, OG, Twitter, llms.txt, .md & JSON-LD tags
+const enhancedHtml = injectAiSeoHead(html, {
+  canonicalUrl: 'https://example.com/pricing',
+  siteName: 'Acme',
+  image: 'https://example.com/og.png',
+});
+
+// Emit sitemap.xml including parallel .md twins
+const sitemapXml = generateSitemapXml(
+  [{ loc: 'https://example.com/', priority: '1.0' }],
+  { includeMarkdownTwins: true, defaultLastmod: '2026-12-31' },
+);
 ```
 
 ## Standards, Author Directives & Safety

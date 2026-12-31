@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>refractmd — Agentic Markdown, llms.txt, OpenAPI 3.1 &amp; MCP for Websites</title>
-  <meta name="description" content="Zero-dependency TypeScript library that serves Agentic Markdown twins via HTTP content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, robots.txt, OpenAPI 3.1, MCP servers, and W3C WebMCP descriptors for Node and Edge." />
+  <meta name="description" content="Zero-dependency TypeScript library for Agentic Markdown, AI SEO audits, llms.txt, OpenAPI 3.1, MCP servers, and W3C WebMCP across Node and Edge." />
   <meta name="keywords" content="refractmd, agentic markdown, llms.txt, llms-full.txt, html to markdown, content negotiation, openapi 3.1, mcp server, webmcp, rag chunking, ai seo, geo, zero dependency typescript, fastify, nextjs, cloudflare workers, hono, vite, astro" />
   <meta name="author" content="Surazy" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -1239,6 +1239,21 @@
     }
     .toc-meta a:hover { color: var(--accent); text-decoration: none; }
 
+    /* FAQ */
+    #faq details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      padding: 12px 16px;
+      margin: 10px 0;
+    }
+    #faq summary {
+      cursor: pointer;
+      color: var(--fg);
+      font-size: 14.5px;
+    }
+    #faq details p { margin: 10px 0 2px; font-size: 14px; }
+
     /* Footer */
     footer.doc-footer {
       border-top: 1px solid var(--border);
@@ -1474,6 +1489,7 @@
           <a class="nav-link" href="#cache">LRU + SWR Cache &amp; Warming</a>
           <a class="nav-link" href="#routes-telemetry">Route Rules &amp; Telemetry</a>
           <a class="nav-link" href="#audit">AI-Readiness Auditor</a>
+          <a class="nav-link" href="#ai-seo">AI SEO / GEO Toolkit</a>
         </div>
         <div class="nav-group">
           <div class="nav-group-title">Adapters &amp; Tooling</div>
@@ -1482,6 +1498,7 @@
           <a class="nav-link" href="#benchmarks">Benchmarks &amp; Stats</a>
           <a class="nav-link" href="#comparison">Ecosystem Comparison</a>
           <a class="nav-link" href="#api-index">Complete API Index</a>
+          <a class="nav-link" href="#faq">FAQ</a>
         </div>
       </nav>
     </aside>
@@ -1537,7 +1554,7 @@
             <div class="stat-label">Avg token savings</div>
           </div>
           <div class="stat-card">
-            <div class="stat-value">76 / 76</div>
+            <div class="stat-value">82 / 82</div>
             <div class="stat-label">Passing tests</div>
           </div>
         </div>
@@ -2059,6 +2076,59 @@ console.log(stats.snapshot());</code></pre>
         </div>
       </section>
 
+      <!-- AI SEO / GEO -->
+      <section id="ai-seo" tabindex="-1">
+        <h2>AI SEO / GEO Toolkit</h2>
+        <p>Optimize pages for citations across ChatGPT, Claude, Perplexity, and Google AI Overviews with zero-dependency auditing, automatic Schema.org synthesis, FAQ extraction, sitemap generation, and idempotent <code>&lt;head&gt;</code> injection:</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">typescript</span></div>
+          <pre><code class="language-ts">import {
+  auditAiSeo,
+  extractFaqPairs,
+  generateJsonLdFromHtml,
+  generateSitemapXml,
+  injectAiSeoHead,
+} from 'refractmd/core';
+
+// 1. Score 0-100 across discovery, schema, citability &amp; technical signals
+const report = auditAiSeo(html, {
+  baseUrl: 'https://acme.dev/pricing',
+  siteName: 'Acme',
+  image: 'https://acme.dev/og.png',
+  headers: response.headers,
+});
+console.log(report.score, report.grade, report.categories, report.recommendations);
+
+// 2. Auto-synthesize Schema.org JSON-LD @graph (WebSite, TechArticle, FAQPage)
+const jsonLd = generateJsonLdFromHtml(html, { url: 'https://acme.dev/pricing' });
+const faqs = extractFaqPairs(html);
+
+// 3. Idempotently inject missing canonical, OG, Twitter, llms.txt &amp; JSON-LD tags
+const enhancedHtml = injectAiSeoHead(html, {
+  canonicalUrl: 'https://acme.dev/pricing',
+  siteName: 'Acme',
+  image: 'https://acme.dev/og.png',
+});
+
+// 4. Generate sitemap.xml including parallel .md twins
+const sitemap = generateSitemapXml(
+  [{ loc: 'https://acme.dev/', priority: '1.0' }],
+  { includeMarkdownTwins: true, defaultLastmod: '2026-12-31' },
+);</code></pre>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="AI SEO scoring categories">
+          <table>
+            <thead><tr><th>Category</th><th>Max Points</th><th>What It Measures</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Discovery</strong></td><td class="tabular">25</td><td>Canonical URL, indexable/snippetable robots meta, Open Graph &amp; Twitter cards, <code>llms.txt</code> / <code>text/markdown</code> links, <code>Vary: Accept</code> &amp; <code>Content-Signal</code> headers.</td></tr>
+              <tr><td><strong>Schema &amp; Entities</strong></td><td class="tabular">25</td><td>JSON-LD presence, high-signal <code>@type</code> richness (<code>FAQPage</code>, <code>Article</code>, <code>Product</code>, <code>SoftwareApplication</code>, etc.), and entity completeness (<code>name</code>, <code>description</code>, <code>url</code>, <code>author</code>/<code>dateModified</code>).</td></tr>
+              <tr><td><strong>Citability &amp; AEO</strong></td><td class="tabular">30</td><td>Single H1 &amp; clean hierarchy, concise answer-first opening paragraph (10–65 words), FAQ pairs / question headings, lists/tables/metrics, and E-E-A-T signals (author, freshness date, outbound citations).</td></tr>
+              <tr><td><strong>Technical &amp; Multimodal</strong></td><td class="tabular">20</td><td>Title (10–75 chars) &amp; description (40–200 chars), image <code>alt</code> coverage, HTML→Markdown token savings, and clean prompt-injection / secret scan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- ADAPTERS -->
       <section id="adapters" tabindex="-1">
         <h2>Framework Adapters</h2>
@@ -2244,6 +2314,7 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
               <tr><td><code>refractmd mcp &lt;url|file&gt;</code></td><td>Emit MCP tool definitions JSON.</td></tr>
               <tr><td><code>refractmd webmcp &lt;url|file&gt;</code></td><td>Emit W3C WebMCP descriptors (add <code>--script</code> for inline browser tag).</td></tr>
               <tr><td><code>refractmd audit &lt;url|file&gt;</code></td><td>Score a page 0–100 (Grade A–F) for AI-readiness and safety. Flag: <code>--json</code>.</td></tr>
+              <tr><td><code>refractmd seo &lt;url|file&gt;</code></td><td>Run 100-point AI SEO / GEO audit, emit ready-to-paste <code>&lt;head&gt;</code> fixes, Schema.org JSON-LD, or <code>FAQPage</code> schema. Flags: <code>--json</code>, <code>--fix</code>, <code>--schema</code>, <code>--faq</code>, <code>--min-score &lt;n&gt;</code>.</td></tr>
               <tr><td><code>refractmd build &lt;dir&gt;</code></td><td>Generate parallel <code>.md</code> twins, enriched <code>llms.txt</code>, <code>llms-full.txt</code>, and <code>actions.json</code>.</td></tr>
               <tr><td><code>refractmd crawl &lt;url&gt;</code></td><td>Crawl a live origin (seeds from <code>sitemap.xml</code>) into <code>.md</code> files + <code>llms.txt</code>, <code>llms-full.txt</code>, <code>actions.json</code>, <code>openapi.json</code>, and <code>robots.txt</code>. Flags: <code>--out</code>, <code>--max-pages</code>, <code>--delay</code>, <code>--no-sitemap</code>.</td></tr>
             </tbody>
@@ -2339,10 +2410,28 @@ export const actionsHandler = createNitroActionsHandler({ title: 'Acme', pages: 
               <tr><td><code>headers</code></td><td><code>appendVaryHeader</code>, <code>appendLinkHeader</code>, <code>deriveMarkdownUrl</code>, <code>stripMarkdownExtension</code>, <code>formatContentSignal</code>, <code>buildHeadDiscoveryTags</code>, <code>injectMarkdownLink</code>, <code>applyVaryAndLinkHeaders</code>, <code>buildWeakEtag</code>, <code>matchesIfNoneMatch</code>, <code>buildMarkdownResponseHeaders</code></td></tr>
               <tr><td><code>llms</code> / <code>discovery</code></td><td><code>generateLlmsTxt</code>, <code>generateLlmsFullTxt</code>, <code>inferSectionFromPath</code>, <code>generateRobotsTxt</code>, <code>parseSitemapXml</code>, <code>generateLlmsFromSitemap</code></td></tr>
               <tr><td><code>cache</code> / <code>rules</code> / <code>telemetry</code> / <code>audit</code></td><td><code>LRUCache</code>, <code>createCache</code>, <code>fastHash</code>, <code>generateCacheKey</code>, <code>matchRouteRule</code>, <code>createStatsCollector</code>, <code>auditHtmlForAi</code></td></tr>
+              <tr><td><code>seo</code></td><td><code>auditAiSeo</code>, <code>extractFaqPairs</code>, <code>generateJsonLdFromHtml</code>, <code>renderJsonLdScript</code>, <code>generateSitemapXml</code>, <code>injectAiSeoHead</code></td></tr>
               <tr><td><code>mirror</code></td><td><code>createMirror</code> (<code>detect</code>, <code>detectAsync</code>, <code>convert</code>, <code>injectHead</code>, <code>matchRoute</code>, <code>warm</code>)</td></tr>
             </tbody>
           </table>
         </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" tabindex="-1">
+        <h2>Frequently Asked Questions</h2>
+        <details>
+          <summary><strong>What is refractmd?</strong></summary>
+          <p><code>refractmd</code> is a zero-runtime-dependency TypeScript library that serves AI-friendly Agentic Markdown twins of websites via HTTP content negotiation (<code>Accept: text/markdown</code>, <code>.md</code> URL extensions, and AI User-Agents) and generates <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/actions.json</code>, OpenAPI 3.1, MCP servers, W3C WebMCP descriptors, and AI SEO / GEO audits.</p>
+        </details>
+        <details>
+          <summary><strong>Does refractmd have any heavy dependencies like JSDOM or Puppeteer?</strong></summary>
+          <p>No. <code>refractmd</code> has zero runtime dependencies and uses a custom single-pass HTML5-aware tokenizer and mini-DOM, making its core, MCP server, AI SEO toolkit, and edge adapters compatible with Node.js, Cloudflare Workers, Next.js Edge, Hono, SvelteKit, and Nuxt.</p>
+        </details>
+        <details>
+          <summary><strong>Which frameworks does refractmd support?</strong></summary>
+          <p><code>refractmd</code> ships dedicated subpath adapters for Fastify, Express, Hono, Cloudflare Workers, Next.js, Vite, Astro, SvelteKit, and Nuxt, plus a standalone MCP server entrypoint (<code>refractmd/mcp</code>) and CLI (<code>npx refractmd</code>).</p>
+        </details>
       </section>
 
       <footer class="doc-footer">

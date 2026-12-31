@@ -1,6 +1,6 @@
 ---
 title: "refractmd — Agentic Markdown, llms.txt, OpenAPI 3.1 & MCP for Websites"
-description: "Zero-dependency TypeScript library that serves Agentic Markdown twins via HTTP content negotiation and generates /llms.txt, /llms-full.txt, /actions.json, robots.txt, OpenAPI 3.1, MCP servers, and W3C WebMCP descriptors for Node and Edge."
+description: "Zero-dependency TypeScript library for Agentic Markdown, AI SEO audits, llms.txt, OpenAPI 3.1, MCP servers, and W3C WebMCP across Node and Edge."
 url: "https://surazy.github.io/refractmd/"
 author: Surazy
 lang: en
@@ -120,7 +120,7 @@ Subpath exports
 
 Avg token savings
 
-76 / 76
+82 / 82
 
 Passing tests
 
@@ -539,6 +539,55 @@ console.log(stats.snapshot());
 | No prompt-injection patterns detected         | 10         |
 | No exposed API keys or secrets detected       | 10         |
 
+## AI SEO / GEO Toolkit
+
+Optimize pages for citations across ChatGPT, Claude, Perplexity, and Google AI Overviews with zero-dependency auditing, automatic Schema.org synthesis, FAQ extraction, sitemap generation, and idempotent `<head>` injection:
+
+typescript
+
+```ts
+import {
+  auditAiSeo,
+  extractFaqPairs,
+  generateJsonLdFromHtml,
+  generateSitemapXml,
+  injectAiSeoHead,
+} from 'refractmd/core';
+
+// 1. Score 0-100 across discovery, schema, citability & technical signals
+const report = auditAiSeo(html, {
+  baseUrl: 'https://acme.dev/pricing',
+  siteName: 'Acme',
+  image: 'https://acme.dev/og.png',
+  headers: response.headers,
+});
+console.log(report.score, report.grade, report.categories, report.recommendations);
+
+// 2. Auto-synthesize Schema.org JSON-LD @graph (WebSite, TechArticle, FAQPage)
+const jsonLd = generateJsonLdFromHtml(html, { url: 'https://acme.dev/pricing' });
+const faqs = extractFaqPairs(html);
+
+// 3. Idempotently inject missing canonical, OG, Twitter, llms.txt & JSON-LD tags
+const enhancedHtml = injectAiSeoHead(html, {
+  canonicalUrl: 'https://acme.dev/pricing',
+  siteName: 'Acme',
+  image: 'https://acme.dev/og.png',
+});
+
+// 4. Generate sitemap.xml including parallel .md twins
+const sitemap = generateSitemapXml(
+  [{ loc: 'https://acme.dev/', priority: '1.0' }],
+  { includeMarkdownTwins: true, defaultLastmod: '2026-12-31' },
+);
+```
+
+| Category                   | Max Points | What It Measures                                                                                                                                                                                          |
+| -------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Discovery**              | 25         | Canonical URL, indexable/snippetable robots meta, Open Graph & Twitter cards, `llms.txt` / `text/markdown` links, `Vary: Accept` & `Content-Signal` headers.                                              |
+| **Schema & Entities**      | 25         | JSON-LD presence, high-signal `@type` richness (`FAQPage`, `Article`, `Product`, `SoftwareApplication`, etc.), and entity completeness (`name`, `description`, `url`, `author`/`dateModified`).           |
+| **Citability & AEO**       | 30         | Single H1 & clean hierarchy, concise answer-first opening paragraph (10–65 words), FAQ pairs / question headings, lists/tables/metrics, and E-E-A-T signals (author, freshness date, outbound citations). |
+| **Technical & Multimodal** | 20         | Title (10–75 chars) & description (40–200 chars), image `alt` coverage, HTML→Markdown token savings, and clean prompt-injection / secret scan.                                                            |
+
 ## Framework Adapters
 
 Drop-in adapters share the same core engine, caching layer, and discovery headers:
@@ -572,6 +621,7 @@ await app.register(refractMdPlugin, {
 | `refractmd mcp <url\|file>`     | Emit MCP tool definitions JSON.                                                                                                                                                                            |
 | `refractmd webmcp <url\|file>`  | Emit W3C WebMCP descriptors (add `--script` for inline browser tag).                                                                                                                                       |
 | `refractmd audit <url\|file>`   | Score a page 0–100 (Grade A–F) for AI-readiness and safety. Flag: `--json`.                                                                                                                                |
+| `refractmd seo <url\|file>`     | Run 100-point AI SEO / GEO audit, emit ready-to-paste `<head>` fixes, Schema.org JSON-LD, or `FAQPage` schema. Flags: `--json`, `--fix`, `--schema`, `--faq`, `--min-score <n>`.                           |
 | `refractmd build <dir>`         | Generate parallel `.md` twins, enriched `llms.txt`, `llms-full.txt`, and `actions.json`.                                                                                                                   |
 | `refractmd crawl <url>`         | Crawl a live origin (seeds from `sitemap.xml`) into `.md` files + `llms.txt`, `llms-full.txt`, `actions.json`, `openapi.json`, and `robots.txt`. Flags: `--out`, `--max-pages`, `--delay`, `--no-sitemap`. |
 
@@ -639,5 +689,20 @@ Large
 | `headers`                                 | `appendVaryHeader`, `appendLinkHeader`, `deriveMarkdownUrl`, `stripMarkdownExtension`, `formatContentSignal`, `buildHeadDiscoveryTags`, `injectMarkdownLink`, `applyVaryAndLinkHeaders`, `buildWeakEtag`, `matchesIfNoneMatch`, `buildMarkdownResponseHeaders` |
 | `llms` / `discovery`                      | `generateLlmsTxt`, `generateLlmsFullTxt`, `inferSectionFromPath`, `generateRobotsTxt`, `parseSitemapXml`, `generateLlmsFromSitemap`                                                                                                                            |
 | `cache` / `rules` / `telemetry` / `audit` | `LRUCache`, `createCache`, `fastHash`, `generateCacheKey`, `matchRouteRule`, `createStatsCollector`, `auditHtmlForAi`                                                                                                                                          |
+| `seo`                                     | `auditAiSeo`, `extractFaqPairs`, `generateJsonLdFromHtml`, `renderJsonLdScript`, `generateSitemapXml`, `injectAiSeoHead`                                                                                                                                       |
 | `mirror`                                  | `createMirror` (`detect`, `detectAsync`, `convert`, `injectHead`, `matchRoute`, `warm`)                                                                                                                                                                        |
+
+## Frequently Asked Questions
+
+**What is refractmd?**
+
+`refractmd` is a zero-runtime-dependency TypeScript library that serves AI-friendly Agentic Markdown twins of websites via HTTP content negotiation (`Accept: text/markdown`, `.md` URL extensions, and AI User-Agents) and generates `/llms.txt`, `/llms-full.txt`, `/actions.json`, OpenAPI 3.1, MCP servers, W3C WebMCP descriptors, and AI SEO / GEO audits.
+
+**Does refractmd have any heavy dependencies like JSDOM or Puppeteer?**
+
+No. `refractmd` has zero runtime dependencies and uses a custom single-pass HTML5-aware tokenizer and mini-DOM, making its core, MCP server, AI SEO toolkit, and edge adapters compatible with Node.js, Cloudflare Workers, Next.js Edge, Hono, SvelteKit, and Nuxt.
+
+**Which frameworks does refractmd support?**
+
+`refractmd` ships dedicated subpath adapters for Fastify, Express, Hono, Cloudflare Workers, Next.js, Vite, Astro, SvelteKit, and Nuxt, plus a standalone MCP server entrypoint (`refractmd/mcp`) and CLI (`npx refractmd`).
 

@@ -5,8 +5,11 @@ import {
   actionsToMcpTools,
   actionsToOpenApi,
   actionsToWebMcp,
+  auditAiSeo,
   auditHtmlForAi,
   estimateTokens,
+  extractFaqPairs,
+  generateJsonLdFromHtml,
   generateWebMcpScript,
   transformHtml,
 } from '../core/index';
@@ -40,11 +43,16 @@ Usage:
   refractmd mcp <url-or-file> [options]       Emit MCP tool definitions JSON for detected form actions
   refractmd webmcp <url-or-file> [options]    Emit W3C WebMCP descriptors (or --script for browser tag)
   refractmd audit <url-or-file> [options]     Score a page 0-100 for AI-readiness & safety issues
+  refractmd seo <url-or-file> [options]       Run AI SEO / GEO audit, emit JSON-LD, FAQ schema, or <head> fixes
   refractmd build <dir> [options]             Generate .md twins, llms.txt, llms-full.txt & actions.json
   refractmd crawl <url> [options]             Crawl a live site into .md files + manifests + robots.txt
 
 Options:
-  --json                 Output JSON summary (inspect / audit)
+  --json                 Output JSON summary (inspect / audit / seo)
+  --fix                  Emit ready-to-paste <head> HTML fixing missing AI SEO tags (seo)
+  --schema               Emit auto-synthesized Schema.org JSON-LD @graph (seo)
+  --faq                  Emit extracted FAQPage JSON-LD pairs (seo)
+  --min-score <n>        Exit non-zero if AI SEO score is below <n> (seo CI gate)
   --script               Emit inline browser <script> snippet (webmcp)
   --markdown             Print converted Markdown body (inspect)
   --frontmatter          Include YAML frontmatter (default: true for inspect)
@@ -141,6 +149,10 @@ export async function runCli(argv: string[]): Promise<number> {
     options: {
       help: { type: 'boolean', short: 'h', default: false },
       json: { type: 'boolean', default: false },
+      fix: { type: 'boolean', default: false },
+      schema: { type: 'boolean', default: false },
+      faq: { type: 'boolean', default: false },
+      'min-score': { type: 'string' },
       script: { type: 'boolean', default: false },
       markdown: { type: 'boolean', default: false },
       frontmatter: { type: 'boolean', default: true },
@@ -278,6 +290,77 @@ export async function runCli(argv: string[]): Promise<number> {
       ),
     ];
     process.stdout.write(`${lines.join('\n')}\n`);
+    return 0;
+  }
+
+  if (command === 'seo') {
+    const input = await loadInput(target);
+    const baseUrl = values['base-url'] ?? input.baseUrl;
+
+    if (values.faq) {
+      const faqs = extractFaqPairs(input.html);
+      const schema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      };
+      process.stdout.write(`${JSON.stringify(schema, null, 2)}\n`);
+      return 0;
+    }
+
+    if (values.schema) {
+      const schema = generateJsonLdFromHtml(input.html, {
+        url: values.url ?? baseUrl,
+        siteName: values.title,
+      });
+      process.stdout.write(`${JSON.stringify(schema, null, 2)}\n`);
+      return 0;
+    }
+
+    const report = auditAiSeo(input.html, {
+      headers: input.headers,
+      baseUrl: values.url ?? baseUrl,
+      siteName: values.title,
+    });
+
+    if (values.fix) {
+      process.stdout.write(report.fixSnippet ? `${report.fixSnippet}\n` : '<!-- No missing AI SEO tags detected -->\n');
+    } else if (values.json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      const lines = [
+        `AI SEO / GEO Score: ${report.score}/100 (Grade ${report.grade})`,
+        `  Discovery:   ${report.categories.discovery.score}/${report.categories.discovery.maxScore}`,
+        `  Schema:      ${report.categories.schema.score}/${report.categories.schema.maxScore}` +
+          (report.schemaTypes.length > 0 ? ` (${report.schemaTypes.join(', ')})` : ''),
+        `  Citability:  ${report.categories.citability.score}/${report.categories.citability.maxScore}` +
+          ` (${report.metrics.faqCount} FAQs, ${report.metrics.questionHeadings} Q-headings, ${report.metrics.leadParagraphWords}w lead)`,
+        `  Technical:   ${report.categories.technical.score}/${report.categories.technical.maxScore}` +
+          ` (${report.metrics.tokenSavingsPercent}% token savings)`,
+        '',
+        ...report.checks.map(
+          (c) =>
+            `[${c.passed ? 'PASS' : 'WARN'}] ${c.label} (${c.points}/${c.maxPoints})` +
+            (c.recommendation ? `\n       -> ${c.recommendation}` : ''),
+        ),
+      ];
+      if (report.recommendations.length > 0) {
+        lines.push('', 'Top Fixes (run with --fix to output <head> HTML):', ...report.recommendations.slice(0, 5).map((r) => `  ${r}`));
+      }
+      process.stdout.write(`${lines.join('\n')}\n`);
+    }
+
+    if (values['min-score']) {
+      const minScore = Number.parseInt(values['min-score'], 10);
+      if (Number.isFinite(minScore) && report.score < minScore) {
+        process.stderr.write(`AI SEO score ${report.score} is below --min-score ${minScore}\n`);
+        return 1;
+      }
+    }
     return 0;
   }
 

@@ -61,6 +61,22 @@ export {
   type AuditCheck,
 } from './audit';
 export {
+  auditAiSeo,
+  extractFaqPairs,
+  generateJsonLdFromHtml,
+  generateSitemapXml,
+  injectAiSeoHead,
+  renderJsonLdScript,
+  type AiSeoAuditOptions,
+  type AiSeoCategory,
+  type AiSeoCheck,
+  type AiSeoReport,
+  type FaqPair,
+  type GenerateJsonLdOptions,
+  type GenerateSitemapOptions,
+  type InjectAiSeoHeadOptions,
+} from './seo';
+export {
   actionsToMcpTools,
   actionsToOpenApi,
   actionsToWebMcp,
